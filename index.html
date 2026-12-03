@@ -4102,6 +4102,43 @@ function scmPriceBox(r){
   return `<div class="pl-ph">${bad.map(([b, o]) => `<div class="ph-w ${o.status === 'blacklist' ? 'bad' : 'warn'}">⚠ <b>${esc(b.supplier)}</b> is marked <b>${o.status === 'blacklist' ? 'Do not use' : 'On probation'}</b> in Suppliers${o.note ? ' — ' + esc(o.note) : ''}.</div>`).join('')}
     ${rows.length ? `<div class="ph-h"><span>🏷 Price history — the same items bought before</span><button class="linkish" data-psupp="1">Suppliers ›</button></div><div class="ph-tw"><table><thead><tr><th>Item</th><th>Unit</th><th class="n">Last awarded</th><th class="n">Lowest quoted</th><th class="n">This RFQ (lowest)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : ''}</div>`;
 }
+/* PSR item Remark: when the item (same description + unit) was bought before, its reference price is shown right under the Remark box.
+   Nothing is saved unless the line is clicked (then it is copied into the Remark). Source = the RFQ quotations in the Procurement Pipeline.
+   Last awarded rate first; if the item was never awarded, the lowest quoted rate. Word order does not matter ("GATE VALVE 2 INCH" = "2 INCH GATE VALVE"). */
+function scmRefFn(rid){
+  let L = []; try{ L = scmQuotes().L; }catch(e){}
+  const tk = d => scmItemKey(d).split(' ').filter(Boolean).sort().join(' '), idx = new Map();
+  L.filter(l => l.rid !== rid && !l.gone && l.rate > 0).forEach(l => { [l.ik + '|' + l.unit, 'T' + tk(l.desc) + '|' + l.unit].forEach(k => { if(!idx.has(k)) idx.set(k, []); idx.get(k).push(l); }); });
+  return it => {
+    const d = clean(it && it.desc), u = clean(it && it.unit).toUpperCase(); if(!d || !idx.size) return '';
+    let P = idx.get(scmItemKey(d) + '|' + u), sim = false; if(!P){ P = idx.get('T' + tk(d) + '|' + u); sim = !!P; } if(!P) return '';
+    P = P.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const aw = P.find(l => l.won), l = aw || P.reduce((m, x) => !m || x.rate < m.rate ? x : m, null);
+    const t0 = new Date(String(l.date).slice(0, 10)).getTime(), old = t0 && Date.now() - t0 > 365 * 864e5;
+    const txt = 'Ref. price ' + plcRM(l.rate) + (u ? ' / ' + u : '') + ' \u2014 ' + l.sup + (l.date ? ' \u00b7 ' + scmD(l.date) : '') + (l.ref ? ' \u00b7 ' + l.ref : '') + ' (' + (aw ? 'last awarded' : 'lowest quoted') + ')' + (sim ? ' \u00b7 similar item' : '') + (old ? ' \u00b7 \u26a0 over 1 year old' : '');
+    return '<div class="psr-ref' + (old ? ' old' : '') + '" data-refrem="' + esc(txt) + '" title="Click to copy this into Remark">\ud83d\udcb2 ' + esc(txt) + '</div>';
+  };
+}
+(function(){
+  const st = document.createElement('style');
+  st.textContent = '#plc .psr-ref{margin-top:4px;padding:2px 8px;border-left:3px solid var(--accent);font-size:11.5px;line-height:1.35;color:var(--text-dim);cursor:pointer;border-radius:0 4px 4px 0}#plc .psr-ref:hover{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text)}#plc .psr-ref.old{border-left-color:var(--warn)}#plc .psr-ref.done{opacity:.55;text-decoration:line-through}@media print{#plc .psr-ref{display:none}}';
+  document.head.appendChild(st);
+  let tmr;
+  document.addEventListener('input', e => {
+    const el = e.target; if(!el || !el.matches || !el.matches('#plc tr.psr-ci [data-pk="desc"], #plc tr.psr-ci [data-pk="unit"]')) return;
+    clearTimeout(tmr); tmr = setTimeout(() => {
+      const tr = el.closest('tr'), d = tr && tr.querySelector('[data-pk="desc"]'), u = tr && tr.querySelector('[data-pk="unit"]'), rem = tr && tr.querySelector('[data-pk="rem"]'); if(!rem) return;
+      const old = rem.parentNode.querySelector('.psr-ref'); if(old) old.remove();
+      const html = scmRefFn(PLC.sel)({desc: d ? d.value : '', unit: u ? u.value : ''}); if(html) rem.insertAdjacentHTML('afterend', html);
+    }, 350);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#plc .psr-ref'); if(!b) return;
+    const inp = b.parentNode.querySelector('[data-pk="rem"]'); if(!inp || inp.readOnly || inp.disabled) return;
+    if(inp.value.indexOf(b.dataset.refrem) < 0) inp.value = (inp.value ? inp.value + ' \u00b7 ' : '') + b.dataset.refrem;
+    inp.dispatchEvent(new Event('input', {bubbles: true})); b.classList.add('done');
+  });
+})();
 const SCM_PH_CSS = `<style>#plc .pl-ph{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:10px 14px;margin:0 0 12px;font-size:13px}
 #plc .pl-ph .ph-h{font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-faint);margin:2px 0 6px;display:flex;justify-content:space-between;gap:10px}
 #plc .pl-ph .ph-w{border-left:3px solid var(--warn);padding:4px 10px;margin:0 0 6px}#plc .pl-ph .ph-w.bad{border-left-color:var(--bad);color:var(--bad)}
@@ -5212,13 +5249,13 @@ function plcS2_(r, ed, sub){
       <label><span>Contact Number</span>${inp('contact', f.contact, 'tel', '01x-xxxxxxx')}</label></div>
     <div class="psr-cat"><b>Category</b>${PLC_CATS.map(c => `<label><input type="checkbox" data-pcat="${c}"${f.cat.includes(c) ? ' checked' : ''}${plcRO(ed)}> ${c}</label>`).join('')}</div></div>
     <div class="pl-tw"><table class="pl-t pl-it psr-it"><thead><tr><th>No</th><th>Description / Size / Brand</th><th class="n">Qty</th><th>UOM</th>${ed ? '<th>Category</th>' : ''}<th>Type</th><th>Duration (R/S)</th><th>Remark</th>${edI ? '<th></th>' : ''}</tr></thead><tbody>
-      ${(() => { const nC = 7 + (ed ? 1 : 0) + (edI ? 1 : 0), srt = plcCatSort(idx, i => r.items[i]); let prev = -1, no = 0;
+      ${(() => { const nC = 7 + (ed ? 1 : 0) + (edI ? 1 : 0), srt = plcCatSort(idx, i => r.items[i]), RF = scmRefFn(r.id); let prev = -1, no = 0;
         return srt.map(({x: i, c}) => { const it = r.items[i], cnt = srt.filter(z => z.c === c).length;
           const head = c !== prev ? `<tr class="psr-cg" data-cat="${c}"><td colspan="${nC}">▸ <b>${PLC_CATN[c].toUpperCase()}</b> <span>· ${cnt}</span></td></tr>` : ''; prev = c; no++;
           const auto = plcCatAuto(it), cs = ed ? `<td><select data-pk="cat" class="psr-cs" title="Category — Auto is worked out from the description"><option value=""${it.cat === undefined || it.cat === '' ? ' selected' : ''}>Auto · ${PLC_CATN[auto]}</option>${PLC_CATN.map((n, k) => `<option value="${k}"${it.cat !== undefined && it.cat !== '' && +it.cat === k ? ' selected' : ''}>${n}</option>`).join('')}</select></td>` : '';
           return head + `<tr data-pidx="${i}" data-cat="${c}" class="psr-ci"><td>${no}</td>${edI ? `<td><textarea data-pk="desc" rows="1" class="psr-dx" placeholder="Description / size / brand">${esc(it.desc)}</textarea></td><td><input data-pk="qty" type="number" min="0" step="any" class="n sh" value="${esc(it.qty)}"></td><td><input data-pk="unit" class="sh" value="${esc(it.unit)}"></td>` : `<td>${esc(it.desc)}</td><td class="n">${plcNet(it)}</td><td>${esc(it.unit)}</td>`}${cs}
         <td><div class="psr-pr">${['P', 'R', 'S'].map(t => `<label title="${{P: 'Purchase', R: 'Rental', S: 'Services'}[t]}"><input type="radio" name="psrT${i}" value="${t}" data-pk="type"${typ(it) === t ? ' checked' : ''}${plcRO(ed)}>${t}</label>`).join('')}</div></td>
-        <td><input data-pk="dur" value="${esc(it.dur || '')}" placeholder="${typ(it) === 'P' ? '—' : 'e.g. 1 WEEK'}" class="psr-d"${plcRO(ed)}></td><td><input data-pk="rem" value="${esc(it.rem || '')}"${plcRO(ed)}></td>${edI ? `<td><button class="pl-x" data-ppdel="${i}" title="Remove line">✕</button></td>` : ''}</tr>`; }).join(''); })()}</tbody></table></div>
+        <td><input data-pk="dur" value="${esc(it.dur || '')}" placeholder="${typ(it) === 'P' ? '—' : 'e.g. 1 WEEK'}" class="psr-d"${plcRO(ed)}></td><td><input data-pk="rem" value="${esc(it.rem || '')}"${plcRO(ed)}>${RF(it)}</td>${edI ? `<td><button class="pl-x" data-ppdel="${i}" title="Remove line">✕</button></td>` : ''}</tr>`; }).join(''); })()}</tbody></table></div>
     ${edI ? '<div class="pl-btns" style="border:0;padding-top:0;margin-top:8px"><button class="btn sm" data-pa="addPsrItem">＋ Add line</button></div>' : ''}
     <p class="psr-note">Type: <b>P</b> Purchase · <b>R</b> Rental · <b>S</b> Services — if Rental or Service, put the duration in days / weeks / months.</p>
   </div>
