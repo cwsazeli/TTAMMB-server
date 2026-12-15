@@ -1890,7 +1890,7 @@ function collect(){
     const k = el.dataset.st, d = DATA[k];
     if(!d){ el.textContent = '…'; el.className = 'st'; return; }
     const n = (d.records || d.items || []).length;
-    el.textContent = n; el.className = 'st ok';
+    el.textContent = n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : n; el.title = n.toLocaleString() + ' records'; el.className = 'st ok';
   });
   if(changed){ buildIndex(); saveCache(); try{ hubYearRefresh(); }catch(e){} }
   return changed;
