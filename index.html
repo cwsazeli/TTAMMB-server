@@ -6900,7 +6900,7 @@ function mdState(d){
   else if(!sub.length){ s = /^submitted$/i.test(d.jst) ? {k: 'P', rev: d.rev || 'REV.A'} : {k: 'S', code: 0, col: 'S:REV.A', txt: 'Not yet submitted'}; }
   else { const b = sub[sub.length - 1], st = b[5].toUpperCase().replace(/\s+/g, ' ');
     /* PCSB date / transmittal without a review status yet = still pending PCSB review */
-    if(st){ const m = /CODE\s*([123])/.exec(st); s = m ? {k: 'S', code: +m[1], col: 'S:CODE ' + m[1], txt: 'Code ' + m[1] + ' — ZNE to resubmit'} : {k: 'O', col: 'O', txt: 'PCSB replied: ' + (b[5] || 'see register')}; }
+    if(st){ const mm = st.match(/CODE\s*([123])/g), m = mm ? /CODE\s*([123])/.exec(mm[mm.length - 1]) : null; s = m ?   /* several replies in one cell (e.g. “CODE 1 / CODE 2”): the last one counts, like the Excel summary */  {k: 'S', code: +m[1], col: 'S:CODE ' + m[1], txt: 'Code ' + m[1] + ' — ZNE to resubmit'} : {k: 'O', col: 'O', txt: 'PCSB replied: ' + (b[5] || 'see register')}; }
     else s = {k: 'P', rev: (/^REV\.IEW$/.test(b[0]) ? '' : b[0]) || d.rev || 'REV.A'}; }   // the revision of the latest submission block, not “Latest Revision Reviewed by PCSB”
   if(s.k === 'P'){ s.col = 'P:' + s.rev; s.txt = 'Pending PCSB review (' + s.rev + ')'; }
   return d._s = s;
