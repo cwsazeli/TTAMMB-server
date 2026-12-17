@@ -6964,14 +6964,15 @@ async function mdSnap(el, name, btn){
       void el.offsetHeight;
       const rect = el.getBoundingClientRect();
       w = Math.ceil(Math.max(el.scrollWidth, rect.width)) + 1; h = Math.ceil(Math.max(el.scrollHeight, rect.height)) + 1;
+      { const nt = el.querySelector('.md-note'); if(nt){ const nr = nt.getBoundingClientRect(); h = Math.max(1, h - Math.ceil(nr.height + parseFloat(getComputedStyle(nt).marginTop || 0) + parseFloat(getComputedStyle(nt).marginBottom || 0))); } }
       { const tb = el.querySelector('table'); if(tb){ const tr = tb.getBoundingClientRect(), gap = Math.max(0, tr.left - rect.left); let need = tr.width + gap * 2; const tp = el.querySelector('.md-top'); if(tp){ const kids = [].slice.call(tp.children).filter(k => !k.classList.contains('no-snap')); need = Math.max(need, kids.reduce((s, k) => s + k.getBoundingClientRect().width, 0) + 12 * kids.length + gap * 2); } w = Math.min(w, Math.ceil(need) + 1); } }   /* same space left and right of the table, however wide the screen is */
       clone = el.cloneNode(true);
       const dst = [clone].concat([].slice.call(clone.querySelectorAll('*')));
       all.forEach((s, i) => { const cs = getComputedStyle(s); let t = ''; for(let k = 0; k < cs.length; k++) t += cs[k] + ':' + cs.getPropertyValue(cs[k]) + ';'; dst[i].setAttribute('style', t + 'max-width:none;');
         if(s.tagName === 'TABLE'){ const r = s.getBoundingClientRect(); dst[i].style.cssText += ';width:' + r.width + 'px;min-width:' + r.width + 'px;max-width:none;'; } });
     } finally { saved.forEach(p => { if(p[1] === null) p[0].removeAttribute('style'); else p[0].setAttribute('style', p[1]); }); }
-    [].slice.call(clone.querySelectorAll('.no-snap')).forEach(b => b.remove());
-    [].slice.call(clone.querySelectorAll('.md-top,.md-note,.md-wrap')).forEach(b => { b.style.setProperty('width', 'auto'); b.style.setProperty('min-width', '0'); });   /* these boxes were measured at the screen's width: let them re-fit the picture */
+    [].slice.call(clone.querySelectorAll('.no-snap,.md-note')).forEach(b => b.remove());
+    [].slice.call(clone.querySelectorAll('.md-top,.md-wrap')).forEach(b => { b.style.setProperty('width', 'auto'); b.style.setProperty('min-width', '0'); });   /* these boxes were measured at the screen's width: let them re-fit the picture */
     clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
     clone.style.cssText += ';overflow:visible;width:' + w + 'px;height:' + h + 'px;max-height:none;margin:0;position:static;';
     let bg = 'transparent', n = el; while(n && n.nodeType === 1){ const c = getComputedStyle(n).backgroundColor; if(c && c !== 'transparent' && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(c)){ bg = c; break; } n = n.parentElement; }
