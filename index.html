@@ -1000,18 +1000,21 @@ html body #plc .pl-kpi .s{white-space:normal!important;text-overflow:clip!import
 
 
 /* header: main buttons + Brave-style menu */
-@media (min-width:1100px){
-  header.top .top-actions>.tbtn .lbl{display:inline!important}
-}
+header.top .top-actions{gap:4px!important;align-items:center}
+header.top .top-actions>.tbtn{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;padding:8px 10px!important;border-radius:10px!important;font-size:17px;line-height:1;min-width:38px;height:38px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+header.top .top-actions>.tbtn:hover,header.top .top-actions>.tbtn:focus-visible{background:color-mix(in srgb,var(--accent) 13%,transparent)!important;outline:0}
+header.top .top-actions>.tbtn .lbl{display:none!important}
+header.top .top-actions>#hubYearWrap{font-size:13px;padding:8px 10px!important}
+header.top .top-actions>#hubYearWrap select{font-size:13px}
 .top-actions{position:relative}
 #zbMenuBtn{font-size:16px;line-height:1;padding:7px 11px}
-.zb-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:2000;width:270px;max-width:calc(100vw - 24px);padding:6px 0;background:var(--panel);color:var(--text);border:1px solid var(--border-soft,var(--border));border-radius:14px;box-shadow:var(--sh-3,0 24px 64px rgba(0,0,0,.45));display:none}
+.zb-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:2000;width:190px;max-width:calc(100vw - 24px);padding:4px 0;background:var(--panel);color:var(--text);border:1px solid var(--border-soft,var(--border));border-radius:12px;box-shadow:var(--sh-3,0 24px 64px rgba(0,0,0,.45));display:none}
 .zb-menu.open{display:block}
-.zb-menu .zb-sep{height:1px;margin:6px 0;background:var(--border-soft,var(--border))}
-.zb-menu .tbtn{display:flex!important;align-items:center;width:100%!important;height:38px!important;flex:none!important;box-sizing:border-box;justify-content:flex-start!important;gap:12px!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important;white-space:nowrap;text-align:left}
+.zb-menu .zb-sep{height:1px;margin:4px 0;background:var(--border-soft,var(--border))}
+.zb-menu .tbtn{display:flex!important;align-items:center;width:100%!important;height:30px!important;flex:none!important;box-sizing:border-box;justify-content:flex-start!important;gap:9px!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;font-weight:500!important;white-space:nowrap;text-align:left}
 .zb-menu .tbtn:hover,.zb-menu .tbtn:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)!important;outline:0}
 .zb-menu .tbtn .lbl{display:inline!important;white-space:nowrap!important}
-.zb-menu .tbtn::first-line{font-size:15px}
+.zb-menu .tbtn svg{width:15px;height:15px}
 </style>
 <style>.nav .mw-n{margin-left:auto;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;display:inline-flex;align-items:center;justify-content:center}
 /* Title block of Change Orders, My work, Suppliers and Goods received — one copy for the four screens (was four identical copies) */
