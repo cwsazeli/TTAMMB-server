@@ -10827,7 +10827,7 @@ const initialHash = location.hash, initialSearch = location.search;
   setInterval(() => { if(VIEW === 'overview' && !document.hidden && !userBusy()) renderOverview(); }, 60000);
   VIEW_GATE.then(ok => { if(ok) syncImports(); }); setInterval(() => { if(!document.hidden && VIEW_OK) syncImports(); }, 60000);
   /* Admin tools in separate <script>s (Daily Progress Report, Monthly Meeting deck) reach the hub through this one handle */
-  try{ window.__hubX = {toast: toast, todayISO: todayISO, bridge: bridge, whenReady: whenReady, frames: frames, getData: function(){ return DATA; }, getMddr: function(){ return typeof MDDR !== 'undefined' ? MDDR : null; }, mdState: typeof mdState === 'function' ? mdState : null, mdRevCols: typeof mdRevCols === 'function' ? mdRevCols : null, mdLoad: typeof mdLoad === 'function' ? mdLoad : null}; }catch(e){ console.error('hubX', e); }
+  try{ window.__hubX = {gs: gsCall, url: hubUrl, pw: getPw, zid: zidGet, user: hubUser, toast: toast, todayISO: todayISO, bridge: bridge, whenReady: whenReady, frames: frames, getData: function(){ return DATA; }, getMddr: function(){ return typeof MDDR !== 'undefined' ? MDDR : null; }, mdState: typeof mdState === 'function' ? mdState : null, mdRevCols: typeof mdRevCols === 'function' ? mdRevCols : null, mdLoad: typeof mdLoad === 'function' ? mdLoad : null}; }catch(e){ console.error('hubX', e); }
 try{ window.__zbx = {index: () => INDEX, mwMine: () => mwMine(), mwRoles: () => mwRoles(), openRecord: openRecord, linkPick: linkPick, openW360: openW360, view: () => VIEW, net: () => ({url: hubUrl(), mods: Object.keys(MODS).map(k => ({k: k, label: MODS[k].label, n: frameNet(k)}))})}; }catch(e){ console.error('zbx', e); }
 })();
 })();
@@ -10894,7 +10894,7 @@ try{ window.__zbx = {index: () => INDEX, mwMine: () => mwMine(), mwRoles: () => 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<style id="dpr-css">#dpr input,#dpr select,#dpr textarea{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}#dpr textarea{width:100%}#dpr .tbl{border-collapse:collapse;width:100%;font-size:13px}#dpr .tbl th{text-align:left;color:var(--text-dim);font-weight:700;padding:4px 6px}#dpr .tbl td{padding:2px 4px}#dpr .mut{color:var(--text-dim)}#dpr iframe{border-radius:8px}#dpr .dpr-day{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}#dpr .dpr-day select,#dpr .dpr-day input{height:34px;min-width:150px}#dpr .dpr-day .btn{height:34px}#dpr .titleblock{overflow:visible!important}#dpr .tb-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--text-faint)}#dpr .tb-meta b{color:var(--text-dim);font-weight:600}#dpr .zb-menu{position:relative}#dpr .zb-panel{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:210px;z-index:60;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-3,0 12px 30px rgba(0,0,0,.25));padding:6px}#dpr .zb-menu.open>.zb-panel{display:block}#dpr .zb-panel button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:8px;font:500 13px var(--sans,inherit);cursor:pointer;white-space:nowrap}#dpr .zb-panel button:hover{background:var(--panel2)}#dpr .zb-panel button.danger{color:var(--bad,#e5484d)}#dpr .zb-panel hr{border:0;border-top:1px solid var(--border);margin:4px 0}</style>
+<style id="dpr-css">#dpr input,#dpr select,#dpr textarea{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}#dpr textarea{width:100%}#dpr .tbl{border-collapse:collapse;width:100%;font-size:13px}#dpr .tbl th{text-align:left;color:var(--text-dim);font-weight:700;padding:4px 6px}#dpr .tbl td{padding:2px 4px}#dpr .mut{color:var(--text-dim)}#dpr iframe{border-radius:8px}#dpr .dpr-day{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}#dpr .dpr-day select,#dpr .dpr-day input{height:34px;min-width:150px}#dpr .dpr-day .btn{height:34px}#dpr .dpr-flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}#dpr .dpr-st{font-weight:700;font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--border);color:var(--text-dim)}#dpr .dpr-st-Prepared{color:var(--amber,#b7791f);border-color:currentColor}#dpr .dpr-st-Reviewed{color:var(--completed,#1f9d6b);border-color:currentColor}#dpr .titleblock{overflow:visible!important}#dpr .tb-meta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--text-faint)}#dpr .tb-meta b{color:var(--text-dim);font-weight:600}#dpr .zb-menu{position:relative}#dpr .zb-panel{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:210px;z-index:60;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-3,0 12px 30px rgba(0,0,0,.25));padding:6px}#dpr .zb-menu.open>.zb-panel{display:block}#dpr .zb-panel button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:8px;font:500 13px var(--sans,inherit);cursor:pointer;white-space:nowrap}#dpr .zb-panel button:hover{background:var(--panel2)}#dpr .zb-panel button.danger{color:var(--bad,#e5484d)}#dpr .zb-panel hr{border:0;border-top:1px solid var(--border);margin:4px 0}</style>
 <script id="dpr-mod">
 /* ======================= DPR — Daily Progress Report (Admin) =======================
    Same report as the Excel template (General Update + Details PMS → DPR P1 / P2), kept as data here.
@@ -10918,10 +10918,81 @@ function load(){
   try{ const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if(j && j.v === 1 && j.days) return j; }catch(e){}
   return clone(SEED);
 }
+
+/* ---------- server (Google Sheet "WOP_dpr") ---------- */
+const HX = () => window.__hubX || {};
+const NETS = {st: 'local', msg: ''};
+const SYK = 'ttammhub_dpr_sync';
+const SY = (() => { try{ const j = JSON.parse(localStorage.getItem(SYK) || 'null'); if(j && j.last) return j; }catch(e){} return {last: {}, at: {}}; })();
+const syPersist = () => { try{ localStorage.setItem(SYK, JSON.stringify(SY)); }catch(e){} };
+const stripD = d => { const c = JSON.parse(JSON.stringify(d)); delete c.photos; return c; };
+const metaOf = () => { const m = {}; Object.keys(S).forEach(k => { if(k !== 'days' && k !== 'updatedAt') m[k] = S[k]; }); return m; };
+const PILL = {local: ['💾 Local only', ''], connecting: ['☁ Connecting…', 'warn'], ok: ['☁ Sheets · synced', 'ok'], saving: ['☁ Saving…', 'warn'], err: ['⚠ Sync failed', 'err'], old: ['⚠ Server not updated', 'err'], nopw: ['⚠ Not synced — log in', 'warn']};
+function pill(){ const e = document.querySelector('#dpr .sync-pill'); if(!e) return; const q = PILL[NETS.st] || PILL.local; e.textContent = q[0]; e.className = 'sync-pill zb-std-pill ' + q[1]; e.title = NETS.st === 'old' ? 'Add the DPR part to Code.gs on the Sheet (dprList / dprSave) and deploy it again.' : NETS.msg || ''; }
+let SYNC_T = 0, LOAD_AT = 0, SYNC_BUSY = false;
+const persistLocal = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+async function serverLoad(){
+  const H = HX(); if(!H.gs || !H.url || !H.url()){ NETS.st = 'local'; pill(); return; }
+  if(SYNC_BUSY) return; SYNC_BUSY = true; LOAD_AT = Date.now(); if(!S) S = load();
+  NETS.st = 'connecting'; pill();
+  try{
+    const j = await H.gs(H.url(), 'hub', {action: 'dprList'});
+    const by = {}; (j.rows || []).forEach(r => { const o = by[r.k] = by[r.k] || {parts: [], at: 0}; o.parts[+r.p || 0] = r.d; o.at = Math.max(o.at, +r.at || 0); });
+    let changed = false;
+    Object.keys(by).forEach(k => {
+      const str = by[k].parts.join(''); let obj; try{ obj = JSON.parse(str); }catch(e){ return; }
+      const d = k.slice(4), localStr = k === 'meta' ? JSON.stringify(metaOf()) : (k.indexOf('day:') === 0 && S.days[d] ? JSON.stringify(stripD(S.days[d])) : null);
+      if(localStr === str){ SY.last[k] = str; SY.at[k] = by[k].at; return; }
+      const dirty = localStr != null && SY.last[k] !== undefined && localStr !== SY.last[k];
+      if(dirty){ if((SY.at[k] || 0) < by[k].at) toast('DPR ' + (k === 'meta' ? 'setup' : '#' + dprNo(d)) + ' was also changed on the server — your version was kept.', 7000); return; }
+      if(k === 'meta'){ Object.keys(obj).forEach(x => { S[x] = obj[x]; }); }
+      else if(k.indexOf('day:') === 0){ const ph = (S.days[d] || {}).photos; S.days[d] = obj; S.days[d].photos = ph || []; }
+      SY.last[k] = str; SY.at[k] = by[k].at; changed = true;
+    });
+    syPersist(); if(changed){ persistLocal(); if(UI.tab !== 'daily' || !document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) render(); }
+    SYNC_BUSY = false; await serverSave(); return;
+  }catch(e){ NETS.st = /Unknown action/.test(e.message) ? 'old' : 'err'; NETS.msg = e.message; }
+  SYNC_BUSY = false; pill();
+}
+async function serverSave(){
+  const H = HX(); if(!H.gs || !H.url || !H.url()) return; if(!S) S = load();
+  const items = {}, m = JSON.stringify(metaOf()); if(SY.last.meta !== m) items.meta = m;
+  Object.keys(S.days).forEach(d => { const s = JSON.stringify(stripD(S.days[d])); if(SY.last['day:' + d] !== s) items['day:' + d] = s; });
+  if(!Object.keys(items).length){ if(NETS.st !== 'old' && NETS.st !== 'err') NETS.st = 'ok'; pill(); return; }
+  const pw = H.pw && H.pw(); if(!pw){ NETS.st = 'nopw'; pill(); return; }
+  NETS.st = 'saving'; pill();
+  try{
+    const j = await H.gs(H.url(), 'hub', null, {action: 'dprSave', pw, by: H.user ? H.user() : '', items});
+    const at = (j && +j.at) || Date.now(); Object.keys(items).forEach(k => { SY.last[k] = items[k]; SY.at[k] = at; }); syPersist(); NETS.st = 'ok'; NETS.msg = '';
+  }catch(e){ NETS.st = /Unknown action/.test(e.message) ? 'old' : 'err'; NETS.msg = e.message; }
+  pill();
+}
+/* ---------- sign-off: Prepared → Reviewed (locks the report) ---------- */
+const sigOf = d => ((S.days[d] || {}).sig) || {};
+const statusOf = d => { const g = sigOf(d); return g.rev ? 'Reviewed' : g.prep ? 'Prepared' : 'Draft'; };
+const isLocked = d => !!sigOf(d).rev;
+async function signAs(kind){
+  const date = UI.date, day = S.days[date]; if(!day) return;
+  const z = HX().zid ? HX().zid() : null;
+  if(!z){ toast('Sign in with your company e-mail first (the 👤 button at the top).', 6000); return; }
+  const lbl = kind === 'prep' ? 'Prepared' : 'Reviewed', cs = (S.cfg.sign || {})[kind] || {}, want = String(cs.email || '').trim().toLowerCase(), me = String(z.email || '').toLowerCase(), R = z.roles || [];
+  const isAdmin = R.indexOf('ADMIN') >= 0, may = want ? me === want : (kind === 'rev' ? R.indexOf('PE') >= 0 : true);
+  if(!may && !isAdmin){ toast('Only ' + (want || 'the Project Engineer') + ' can sign as ' + lbl + '.', 6000); return; }
+  if(kind === 'rev' && !sigOf(date).prep){ toast('Prepared has to sign first.', 5000); return; }
+  if(!await zbConfirm('Sign DPR #' + dprNo(date) + ' (' + fdl(date) + ') as ' + lbl + ' — ' + z.name + '?' + (kind === 'rev' ? ' The report will be locked.' : ''))) return;
+  day.sig = day.sig || {}; day.sig[kind] = {by: z.name, email: z.email, at: new Date().toISOString()};
+  save(true); render(); await serverSave(); toast('✓ Signed as ' + lbl + ' by ' + z.name);
+}
+async function reopenDpr(){
+  const z = HX().zid ? HX().zid() : null; if(!z || (z.roles || []).indexOf('ADMIN') < 0){ toast('Only an Admin can re-open a reviewed DPR.', 5000); return; }
+  if(!await zbConfirm('Re-open DPR #' + dprNo(UI.date) + '? The Reviewed signature is removed so it can be edited again.')) return;
+  delete S.days[UI.date].sig.rev; save(true); render(); await serverSave();
+}
 function save(now){
   clearTimeout(saveT);
   const go = () => { S.updatedAt = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(S)); const st = document.getElementById('dprSaved'); if(st) st.textContent = '✓ saved on this device ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); }catch(e){ toast('⚠ Could not save (device storage full). Remove some photos or export a backup.', 8000); } };
   if(now) go(); else saveT = setTimeout(go, 350);
+  clearTimeout(SYNC_T); SYNC_T = setTimeout(serverSave, now ? 800 : 4000);
 }
 /* ---------- dates ---------- */
 const pd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
@@ -10963,7 +11034,7 @@ function curve(date){
   return out;
 }
 /* ---------- report (A4 page 1 + 2) ---------- */
-const CSS_R = `*{box-sizing:border-box}body{margin:0;font:6.5px/1.25 Verdana,Tahoma,"DejaVu Sans",Arial,sans-serif;color:#000}
+const CSS_R = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:6.5px/1.25 Verdana,Tahoma,"DejaVu Sans",Arial,sans-serif;color:#000}
 .pg{width:210mm;height:297mm;padding:6mm 7mm;background:#fff;position:relative;overflow:hidden;break-after:page}.pg:last-of-type{break-after:auto}html,body{height:auto}
 @page{size:A4 portrait;margin:0}
 .fr{border:1px solid #000;height:100%;position:relative}
@@ -10993,7 +11064,7 @@ td+td,th+th{border-left:1px solid #000}
 .sec th.s,.sec td.s{border:0;background:#fff;width:3.4mm;padding:0}.sec td.bc{border-left:1px solid #000;border-right:1px solid #000;height:2.7mm}.sec tr.last td.bc{border-bottom:1px solid #000}.sec tr.last td.bc+td.bc{border-left:1px solid #000}
 .sec th{border:1px solid #000}
 .ph{display:flex;flex-wrap:wrap;gap:4px;padding:3mm}.ph img{height:62mm;max-width:90mm;object-fit:cover;border:1px solid #444}
-.sg{height:19mm;object-fit:contain;max-width:100%}.sig{position:absolute;left:3.4mm;right:3.4mm;bottom:3mm}.sig td,.sig th{border:1px solid #000}.sig .lb{border:0;font-size:6.6px;padding:.2mm 1mm}
+.sg{height:23mm;object-fit:contain;max-width:100%;display:block;margin:0 auto -3mm;position:relative;z-index:2}.sig{position:absolute;left:3.4mm;right:3.4mm;bottom:3mm}.sig td,.sig th{border:1px solid #000}.sig .lb{border:0;font-size:6.6px;padding:.2mm 1mm}
 .mut{color:#777}`;
 const nz = v => String(Math.round(N(v) * 100) / 100);
 const fz = v => N(v).toFixed(2);
@@ -11039,9 +11110,10 @@ function reportHtml(date, pv){
   const pcell = (f) => prow.map(r => '<div class="ln c">' + f(r) + '</div>').join('');
   const dn = (S.down || []).filter(x => x.d <= date).sort((a, b) => (a.d + (a.time || '')) < (b.d + (b.time || '')) ? -1 : 1);
   const dnRows = lines(dn, 26).map(x => x && x.d ? '<tr><td class="bc">' + fd(x.d) + '</td><td class="bc c">' + E(x.time || '') + '</td><td class="bc c">' + fz(x.h) + '</td><td class="bc c">' + E(x.type || '') + '</td><td class="s"></td><td class="bc">' + E(x.reason || '') + '</td><td class="s"></td><td class="bc">' + E(x.rem || '') + '</td></tr>' : '<tr><td class="bc">&nbsp;</td><td class="bc"></td><td class="bc"></td><td class="bc"></td><td class="s"></td><td class="bc"></td><td class="s"></td><td class="bc"></td></tr>').join('');
-  const sg = (k, t) => { const s = S.cfg.sign[k]; return '<th class="i" style="background:#fff;border-bottom:0">' + t + '</th>'; };
-  const sgI = k => '<td style="height:21mm;text-align:center;vertical-align:middle">' + (S.cfg.sign[k].img ? '<img class="sg" src="' + S.cfg.sign[k].img + '">' : '') + '</td>';
-  const sgT = (f) => ['prep', 'rev', 'ack'].map(k => '<td class="c">' + f(S.cfg.sign[k]) + '</td>').join('');
+  const sg = (k, t) => { const s = S.cfg.sign[k]; return '<th class="i" style="background:#d9d9d9;border:1px solid #000">' + t + '</th>'; };
+  const gS = sigOf(date), shown = k => k === 'ack' || !!gS[k];
+  const sgI = k => '<td style="height:24mm;text-align:center;vertical-align:bottom;padding:0">' + (S.cfg.sign[k].img && shown(k) ? '<img class="sg" src="' + S.cfg.sign[k].img + '">' : '') + '</td>';
+  const sgT = (f) => ['prep', 'rev', 'ack'].map(k => '<td class="c">' + f(S.cfg.sign[k], k) + '</td>').join('');
   const hse = (title, ks, extraTot) => '<div class="bx"><table><tr><th colspan="4">' + title + '</th></tr>' + hhead + ks.map(hrow).join('') + htot(ks) + '</table></div>';
   const ptwKeys = ptw.map(k => k);
   const ptwRows = ptwKeys.map(k => { const a = hv(k); return '<tr><td>' + E(/hot/i.test(k) ? 'Hot Work' : /cold/i.test(k) ? 'Cold Work' : k) + '</td><td class="n blue">' + nz(a.cum - a.today) + '</td><td class="n blue">' + nz(a.today) + '</td><td class="n">' + nz(a.cum) + '</td></tr>'; }).join('');
@@ -11075,7 +11147,7 @@ function reportHtml(date, pv){
    + secHtml('AREA OF CONCERN / HIGHLIGHT', day.con || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 5)
    + '<div class="bar">NON-PRODUCTIVE TIME / DOWNTIME DETAILS</div><table class="sec" style="margin-top:1.6mm"><colgroup><col style="width:8%"><col style="width:8.5%"><col style="width:8%"><col style="width:9.5%"><col style="width:3.4mm"><col style="width:42%"><col style="width:3.4mm"><col></colgroup><tr><th>DATE</th><th>TIME</th><th>DOWNTIME</th><th>TYPE</th><th class="s"></th><th>REASON</th><th class="s"></th><th>REMARKS</th></tr>' + dnRows.replace(/<tr><td class="bc">&nbsp;<\/td>(.*?)<\/tr>$/, function(m){ return m.replace('<tr>', '<tr class="last">'); }) + '</table>'
    + '<div style="margin-top:2mm;font-size:6.8px">ATTACHMENT:<div style="padding-left:3mm">1) PROGRESS PHOTO (IF AVAILABLE)</div><div style="padding-left:3mm">2) S-CURVE</div></div></div>'
-   + '<table class="sig" style="width:auto;left:auto;right:3.4mm;width:62%"><tr><td class="lb" style="width:16%"></td>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr><tr><td class="lb"></td>' + sgI('prep') + sgI('rev') + sgI('ack') + '</tr><tr><td class="lb">NAME</td>' + sgT(s => E(s.name)) + '</tr><tr><td class="lb">POSITION</td>' + sgT(s => E(s.pos)) + '</tr><tr><td class="lb">DATE</td>' + sgT(() => fd(date)) + '</tr></table>'
+   + '<table class="sig" style="width:auto;left:auto;right:3.4mm;width:62%"><tr><td class="lb" style="width:16%"></td>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr><tr><td class="lb"></td>' + sgI('prep') + sgI('rev') + sgI('ack') + '</tr><tr><td class="lb">NAME</td>' + sgT(s => E(s.name)) + '</tr><tr><td class="lb">POSITION</td>' + sgT(s => E(s.pos)) + '</tr><tr><td class="lb">DATE</td>' + sgT((s, k) => { if(!gS[k]) return fd(date); const t = new Date(gS[k].at); return fd(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); }) + '</tr></table>'
    + '</div></div>';
   const p3 = '<div class="pg"><div class="fr">' + hdHtml(date) + '<div class="in"><div class="bar">PROGRESS S-CURVE</div><div style="margin-top:1.6mm">' + sCurveSvg(date) + '</div>' + ((day.photos || []).length ? '<div class="bar">PROGRESS PHOTOS</div><div class="ph">' + day.photos.map(p => '<img src="' + p + '">').join('') + '</div>' : '') + '</div></div></div>';
   return '<!doctype html><html><head><meta charset="utf-8"><title>DPR ' + E(dprNo(date)) + ' ' + fd(date) + '</title><style>' + CSS_R + (pv ? 'body{background:#dfe4ea;padding:10px}.pg{margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.3)}' : '') + '</style></head><body>' + p1 + p2 + p3 + '</body></html>';
@@ -11127,20 +11199,32 @@ function dailyHtml(date){
 }
 function setupHtml(){
   const c = S.cfg, f = (k, l, t) => '<div class="field"><label>' + l + '</label>' + inp('data-cfg="' + k + '"', c[k] ?? '', t ? 'type="' + t + '"' : '') + '</div>';
-  const sg = k => ['name', 'pos'].map(f2 => '<div class="field"><label>' + k.toUpperCase() + ' ' + f2 + '</label>' + inp('data-sg="' + k + '|' + f2 + '"', c.sign[k][f2]) + '</div>').join('') + '<div class="field"><label>' + k.toUpperCase() + ' signature / stamp image</label><input type="file" accept="image/*" data-sgimg="' + k + '"> ' + (c.sign[k].img ? '<img src="' + c.sign[k].img + '" style="height:32px"> <button class="btn" data-sgclr="' + k + '">remove</button>' : '') + '</div>';
+  const sg = k => ['name', 'pos'].concat(k === 'ack' ? [] : ['email']).map(f2 => '<div class="field"><label>' + k.toUpperCase() + ' ' + (f2 === 'email' ? 'company e-mail (who may sign)' : f2) + '</label>' + inp('data-sg="' + k + '|' + f2 + '"', c.sign[k][f2]) + '</div>').join('') + '<div class="field"><label>' + k.toUpperCase() + ' signature / stamp image</label><input type="file" accept="image/*" data-sgimg="' + k + '"> ' + (c.sign[k].img ? '<img src="' + c.sign[k].img + '" style="height:32px"> <button class="btn" data-sgclr="' + k + '">remove</button>' : '') + '</div>';
   return '<div class="box" style="margin-bottom:12px"><div class="note"><b>Report header & project</b></div><div style="padding:0 12px 6px">' + f('t1', 'Title 1') + f('t2', 'Title 2 (work scope)') + f('t3', 'Title 3') + f('form', 'Form No. (top right)') + f('contract', 'Contract No.') + f('project', 'Activity name (progress summary)') + f('ero', 'eRO No.') + f('terminal', 'Terminal') + f('hrsI', 'Indirect hrs / day', 'number') + f('hrsD', 'Direct hrs / day', 'number') + f('scStart', 'S-curve start', 'date') + f('scEnd', 'S-curve end', 'date') + f('amber', 'Amber threshold (var > this = amber)', 'number')
    + '<div class="field"><label>Logo 1 (left)</label><input type="file" accept="image/*" data-logo="logo1"></div><div class="field"><label>Logo 2 (right)</label><input type="file" accept="image/*" data-logo="logo2"></div></div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Sign-off</b></div><div style="padding:0 12px 6px">' + sg('prep') + sg('rev') + sg('ack') + '</div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Activities (budgeted man-hours)</b> — total <b>' + totMh() + '</b> · edit the planned dates, then rebuild the plan curve</div><div style="padding:0 12px;overflow:auto"><table class="tbl"><tr><th>ID</th><th>Activity</th><th>Start</th><th>Finish</th><th>Man-hrs</th><th></th></tr>' + S.acts.map((a, i) => '<tr><td>' + inp('data-ac="' + i + '" data-f="id"', a.id, 'style="width:110px"') + '</td><td>' + inp('data-ac="' + i + '" data-f="name"', a.name, 'style="width:100%"') + '</td><td>' + inp('data-ac="' + i + '" data-f="s"', String(a.s).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="f"', String(a.f).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="m"', a.m, 'type="number" style="width:64px"') + '</td><td><button class="btn" data-delac="' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" id="dprAddAc">+ Add activity</button><button class="btn" id="dprPlan">Rebuild planned curve from dates (replaces ' + Object.keys(S.plan).length + ' plan points)</button></div></div></div>'
    + '<div class="box"><div class="note"><b>Backup</b> · data is kept on this device and is included in the hub Backup. <button class="btn" id="dprExp">⬇ Export JSON</button> <label class="btn">⬆ Import JSON<input type="file" accept=".json" id="dprImp" style="display:none"></label> <button class="btn" id="dprReset">Reset to template</button></div></div>';
 }
+
+function dayFlow(){
+  const d = UI.date, day = S.days[d]; if(!day) return '';
+  const g = sigOf(d), st = statusOf(d), by = k => g[k] ? E(g[k].by) + ' · ' + new Date(g[k].at).toLocaleString('en-GB', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  let s = '<span class="dpr-flow"><span class="dpr-st dpr-st-' + st + '">' + (st === 'Reviewed' ? '🔒 ' : '') + st + '</span>';
+  if(g.prep) s += '<span class="mut">Prepared: ' + by('prep') + '</span>';
+  if(g.rev) s += '<span class="mut">Reviewed: ' + by('rev') + '</span>';
+  if(!g.prep) s += '<button class="btn" id="dprSignP" type="button">✍ Sign as Prepared</button>';
+  else if(!g.rev) s += '<button class="btn" id="dprSignR" type="button">✍ Sign as Reviewed</button>';
+  else s += '<button class="btn" id="dprReopen" type="button">↩ Re-open</button>';
+  return s + '</span>';
+}
 function render(){
   const el = document.getElementById('dpr'); if(!el) return; if(!S) S = load();
   const L = dayList(); if(!UI.date || (!S.days[UI.date] && UI.tab !== 'daily')) UI.date = L[L.length - 1] || '';
-  const opts = L.slice().reverse().map(d => '<option value="' + d + '"' + (d === UI.date ? ' selected' : '') + '>#' + dprNo(d) + ' · ' + fd(d) + ' ' + dow(d) + '</option>').join('');
+  const opts = L.slice().reverse().map(d => '<option value="' + d + '"' + (d === UI.date ? ' selected' : '') + '>#' + dprNo(d) + ' · ' + fd(d) + ' ' + dow(d) + (statusOf(d) === 'Draft' ? '' : ' · ' + (statusOf(d) === 'Reviewed' ? '✔ Reviewed' : '◐ Prepared')) + '</option>').join('');
   const LG = (document.querySelector('header.top .logo img') || {}).src || '';
   el.innerHTML = '<div class="titleblock"><div class="tb-top"><div class="tb-brand">' + (LG ? '<div class="logo-mark"><img src="' + LG + '" alt="ZNESB"></div>' : '') + '<div><div class="tb-eyebrow">ZULKIFLI NGAH ENGINEERING SDN BHD</div><h1 class="tb-title">TTAMM Package B — Daily Progress Report</h1><div class="tb-sub">' + E(S.cfg.t2) + ' · Admin only</div></div></div></div>'
-   + '<div class="zb-bar no-print"><span class="sync-pill zb-std-pill">💾 Local only</span>'
+   + '<div class="zb-bar no-print"><span class="sync-pill zb-std-pill ' + (PILL[NETS.st] || PILL.local)[1] + '">' + (PILL[NETS.st] || PILL.local)[0] + '</span>'
    + '<button class="zb-btn primary" id="dprHImp" type="button" title="Import a DPR backup (.json)">📥 Import</button>'
    + '<button class="zb-btn" id="dprHExp" type="button" title="Download a backup of all DPR data (.json)">⬇ Export</button>'
    + '<div class="zb-menu right"><button class="zb-btn" id="dprHMore" type="button">⋯ More ▾</button><div class="zb-panel"><button type="button" class="danger" data-dpract="reset">🗑 Reset to template</button></div></div>'
@@ -11148,10 +11232,10 @@ function render(){
    + '<button class="zb-btn" id="dprHSet" type="button">⚙ Settings</button>'
    + '<input type="file" accept=".json" id="dprImpH" style="display:none"></div>'
    + '<div class="tb-meta zb-meta"><span>📦 Reports <b>' + L.length + '</b></span><span>🕐 Updated <b>' + (S.updatedAt ? new Date(S.updatedAt).toLocaleString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}).replace(',', ',') : '—') + '</b></span><span id="dprSaved" class="mut"></span></div></div>'
-   + '<div class="dpr-day no-print"><select id="dprDate">' + opts + '</select><input type="date" id="dprNew"><button class="btn" id="dprCreate" type="button">Create / open</button><button class="btn" id="dprCopy" type="button" title="New day from the date above: same weather and manpower, no progress">Copy to next day</button></div>'
+   + '<div class="dpr-day no-print"><select id="dprDate">' + opts + '</select><input type="date" id="dprNew"><button class="btn" id="dprCreate" type="button">Create / open</button><button class="btn" id="dprCopy" type="button" title="New day from the date above: same weather and manpower, no progress">Copy to next day</button>' + dayFlow() + '</div>'
    + '<div class="subtabs">' + [['daily', 'Daily input'], ['preview', 'Preview / Print'], ['setup', 'Setup']].map(t => '<button class="subtab" role="tab" aria-selected="' + (UI.tab === t[0]) + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="dprBody"></div>';
   const body = el.querySelector('#dprBody');
-  if(UI.tab === 'daily') body.innerHTML = dailyHtml(UI.date);
+  if(UI.tab === 'daily'){ body.innerHTML = dailyHtml(UI.date); if(S.days[UI.date] && isLocked(UI.date)){ body.querySelectorAll('input,textarea,select,button').forEach(n => { n.disabled = true; }); body.insertAdjacentHTML('afterbegin', '<div class="note" style="margin-bottom:10px">🔒 This DPR is Reviewed and locked. An Admin can re-open it.</div>'); } }
   else if(UI.tab === 'setup') body.innerHTML = setupHtml();
   else if(S.days[UI.date]){ body.innerHTML = '<div class="row-btns"><button class="btn" id="dprPrint">🖨 Print / Save as PDF (A4, 2 pages)</button></div><iframe id="dprFrame" style="width:100%;height:78vh;border:1px solid var(--border);background:#dfe4ea"></iframe>'; body.querySelector('#dprFrame').srcdoc = reportHtml(UI.date, true); }
   else body.innerHTML = '<div class="note">Create a date first.</div>';
@@ -11203,12 +11287,15 @@ function wire(el){
   on('#dprHExp', 'click', () => el.querySelector('#dprHExp') && exportJson());
   on('#dprHMore', 'click', (n, e) => { e.stopPropagation(); const m = n.parentElement, o = m.classList.contains('open'); document.querySelectorAll('.zb-menu.open').forEach(x => x.classList.remove('open')); if(!o) m.classList.add('open'); });
   on('.zb-panel button', 'click', () => document.querySelectorAll('.zb-menu.open').forEach(x => x.classList.remove('open')));
+  on('#dprSignP', 'click', () => signAs('prep'));
+  on('#dprSignR', 'click', () => signAs('rev'));
+  on('#dprReopen', 'click', () => reopenDpr());
   on('#dprHSet', 'click', () => { UI.tab = 'setup'; render(); });
   on('#dprHHelp', 'click', () => { const H = window.__HUB, node = document.createElement('div'); node.innerHTML = '<p><b>Daily input</b> — pick a date (or create a new one), then fill weather, manpower, HSE, progress and photos.</p><p><b>Preview / Print</b> — the A4 report, 2 pages. Use Print / Save as PDF.</p><p><b>Setup</b> — project details, roles, activities and the planned curve.</p><p><b>Storage</b> — DPR data is kept on this device only (not on Google Sheets). Use Export regularly for a backup; it is also included in the hub Backup.</p>'; if(H && H.helpDlg) H.helpDlg({mod: 'dpr', title: 'Daily Progress Report', node}); else toast('DPR: data is kept on this device — Export for backup', 6000); });
   on('#dprImp,#dprImpH', 'change', n => { const f = n.files[0]; if(!f) return; f.text().then(async t => { try{ const j = JSON.parse(t); if(j.v !== 1 || !j.days || !j.cfg) throw 0; if(!await zbConfirm('Replace ALL DPR data on this device with this file?')) return; S = j; save(true); render(); toast('✓ DPR imported'); }catch(e){ toast('Not a valid DPR backup file'); } }); });
   on('#dprReset,[data-dpract="reset"]', 'click', async () => { if(await zbConfirm('Discard all DPR data on this device and go back to the template data?')){ S = clone(SEED); save(true); render(); } });
 }
-window.renderDpr = function(){ try{ render(); }catch(e){ console.error(e); const el = document.getElementById('dpr'); if(el) el.innerHTML = '<div class="note">DPR error: ' + E(e.message) + '</div>'; } };
+window.renderDpr = function(){ try{ render(); if(Date.now() - LOAD_AT > 60000) setTimeout(serverLoad, 150); else pill(); }catch(e){ console.error(e); const el = document.getElementById('dpr'); if(el) el.innerHTML = '<div class="note">DPR error: ' + E(e.message) + '</div>'; } };
 window.dprDebug = {get S(){ return S || (S = load()); }, summary: d => { if(!S) S = load(); return summary(d); }, html: d => { if(!S) S = load(); return reportHtml(d, true); }};
 })();
 
