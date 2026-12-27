@@ -10894,7 +10894,53 @@ try{ window.__zbx = {index: () => INDEX, mwMine: () => mwMine(), mwRoles: () => 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<style id="dpr-css">#dpr .subtabs.dpr-sub{flex-wrap:wrap;overflow:visible}#dpr .subtabs.dpr-sub .subtab{padding-left:12px;padding-right:12px}
+<style id="dpr-css">#dpr div:has(>div>.sx-sub){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+#dpr div:has(>.sx-sub){min-width:0}
+#dpr .sx-form[style*="1fr"]{grid-template-columns:minmax(0,1fr)!important}
+#dpr .sx-field input[type=file]{max-width:100%;font-size:12px}
+#dpr .dpr-kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important}
+#dpr .dpr-k small:last-child{white-space:normal}
+#dpr .sx-s{padding:6px 12px!important}
+#dpr .sx-s .v{font-size:20px!important;line-height:1.15!important}
+#dpr .sx-s .k,#dpr .sx-s .s{font-size:11.5px!important}
+#dpr .sx-stats{gap:8px!important;margin-bottom:8px!important}
+#dpr .sx-filters{padding:6px 12px!important;margin-bottom:8px!important;gap:6px 12px!important}
+#dpr .sx-chips button{padding:3px 11px!important}
+#dpr .sx-kick{margin-bottom:0!important}
+#dpr .sx-head h2{font-size:18px!important;line-height:22px!important;margin:0!important}
+#dpr .sx-head{align-items:center!important}
+#dpr .sx-form{gap:8px 14px!important}
+#dpr .sx-field{gap:3px!important}
+#dpr .sx-field input:not([type=file]),#dpr .sx-field select{padding:5px 9px!important;font-size:13px!important}
+#dpr .sx-field textarea{padding:6px 9px!important}
+#dpr .sx-split{gap:10px!important;margin-bottom:10px!important}
+#dpr .sx-col{gap:10px!important}
+#dpr .dpr-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important}
+#dpr .dpr-k{padding:7px 12px!important;border-radius:10px!important;gap:1px!important}
+#dpr .dpr-k b{font-size:18px!important;line-height:1.15!important}
+#dpr .dpr-k small{font-size:11px!important;line-height:1.25}
+#dpr .dpr-h{font-size:15px!important;margin:10px 0 6px!important}
+#dpr .dpr-pcs{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:8px!important;margin-bottom:0!important}
+#dpr .dpr-pc{padding:8px 12px!important;gap:3px!important;border-radius:10px!important}
+#dpr .dpr-pc.add{min-height:0!important}
+#dpr .box>.note{padding:8px 12px!important}
+#dpr table.dpr-t.sx-grid td{padding:4px 12px!important}
+#dpr table.dpr-t.sx-grid th{padding:6px 12px!important}
+#dpr table.dpr-t.sx-grid .btn.sm{padding:2px 10px;font-size:12px}
+#dpr .sx-strip{padding:6px 14px!important;margin-bottom:8px!important;gap:6px 16px!important}
+#dpr #dprHead{margin-bottom:0!important;border-radius:12px 12px 0 0!important}
+#dpr #dprHead+.sx-strip{border-top:0!important;border-radius:0 0 12px 12px!important;margin-bottom:8px!important}
+#dpr .subtabs.dpr-sub{flex-wrap:nowrap!important;overflow-x:auto!important;margin:2px 0 8px!important;gap:0!important}
+#dpr .subtabs.dpr-sub .subtab{padding:6px 9px!important;font-size:12.5px!important;white-space:nowrap;flex:0 0 auto}
+#dpr .sx-boxh{padding:8px 14px!important}
+#dpr .sx-boxh p{margin:0!important;font-size:12px!important}
+#dpr .sx-boxb{padding:12px!important}
+#dpr .sx-boxb.tb{padding:0!important}
+#dpr .sx-grid th{padding:6px 12px!important}
+#dpr .dc-grid,#dpr .dc-grid3{gap:10px!important;margin-bottom:10px!important}
+#dpr .sx-head{margin-bottom:10px!important}
+#dpr .ctabs{margin:0 0 10px!important}
+#dpr .subtabs.dpr-sub{flex-wrap:wrap;overflow:visible}#dpr .subtabs.dpr-sub .subtab{padding-left:12px;padding-right:12px}
 #dpr .sx-grid .sx-racts{display:flex!important;flex-wrap:nowrap!important;gap:5px;justify-content:flex-end}#dpr .sx-grid .sx-racts .btn{padding:3px 10px;font-size:12px}#dpr .sx-filters .sx-q{flex:1 1 220px!important;min-width:200px;padding:6px 12px}#dpr .sx-stats{grid-template-columns:repeat(4,minmax(0,1fr))}#dpr .sx-s .s{font-size:11.5px}
 #dpr .sx-grid td.nw,#dpr .sx-grid th{white-space:nowrap}#dpr table.sx-grid:not(.ed):not(.hse) td{padding:6px 12px;vertical-align:middle!important}#dpr table.sx-grid:not(.ed):not(.hse) tr.g td{padding:7px 12px}#dpr .sx-grid .r{text-align:right}#dpr .sx-racts{display:flex;gap:5px;justify-content:flex-end;flex-wrap:nowrap}#dpr .sx-grid .mono{font-size:12.5px}#dpr .sx-grid .dpr-st{font-size:11px;padding:1px 9px;vertical-align:1px}#dpr .sx-open{font-size:10.5px;padding:1px 7px;vertical-align:1px}#dpr .sx-boxh{padding:11px 16px}#dpr .sx-grid th{padding:8px 12px}#dpr .sx-stats{margin-bottom:12px}#dpr .sx-s{padding:10px 14px}#dpr .sx-s .v{font-size:23px;line-height:1.2}#dpr .sx-filters{padding:9px 12px;margin-bottom:12px}#dpr .sx-head{margin-bottom:12px}
 #dpr .sx-scv{background:#fff;border-radius:8px;padding:6px;overflow:auto}#dpr .sx-scv svg{width:100%;max-width:1000px;height:auto;display:block;margin:0 auto}
@@ -11110,7 +11156,7 @@ td+td,th+th{border-left:1px solid #000}
 .sec th.s,.sec td.s{border:0;background:#fff;width:3.4mm;padding:0}.sec td.bc{border-left:1px solid #000;border-right:1px solid #000;height:2.7mm}.sec tr.last td.bc,.dn tr:last-child td.bc{border-bottom:1px solid #000}.sec tr.last td.bc+td.bc{border-left:1px solid #000}
 .sec th{border:1px solid #000}
 .ph{display:flex;flex-wrap:wrap;gap:4px;padding:3mm}.ph img{height:62mm;max-width:90mm;object-fit:cover;border:1px solid #444}
-.sg{height:23mm;object-fit:contain;max-width:100%;display:block;margin:0 auto -3mm;position:relative;z-index:2}.sig{position:absolute;left:3.4mm;right:3.4mm;bottom:3mm}.sig td,.sig th{border:1px solid #000}.sig .lb{border:0;font-size:6.6px;padding:.2mm 1mm}
+.sg{height:23mm;object-fit:contain;max-width:100%;display:block;margin:0 auto -3mm;position:relative;z-index:2}.sig{position:absolute;left:3.4mm;right:3.4mm;bottom:3mm}.sig td,.sig th{border:1px solid #000}.sig{table-layout:fixed;border-collapse:collapse}.sig .lb{border:1px solid #000;font-size:6.8px;padding:.2mm 1.4mm;text-align:left}.sig .lb:empty{border:0}
 .mut{color:#777}`;
 const nz = v => String(Math.round(N(v) * 100) / 100);
 const fz = v => N(v).toFixed(2);
@@ -11159,7 +11205,7 @@ function reportHtml(date, pv){
   const dnRows = lines(dn, 26).map(x => x && x.d ? '<tr><td class="bc">' + fd(x.d) + '</td><td class="bc c">' + E(x.time || '') + '</td><td class="bc c">' + fz(x.h) + '</td><td class="bc c">' + E(x.type || '') + '</td><td class="s"></td><td class="bc">' + E(x.reason || '') + '</td><td class="s"></td><td class="bc">' + E(x.rem || '') + '</td></tr>' : '<tr><td class="bc">&nbsp;</td><td class="bc"></td><td class="bc"></td><td class="bc"></td><td class="s"></td><td class="bc"></td><td class="s"></td><td class="bc"></td></tr>').join('');
   const sg = (k, t) => { const s = S.cfg.sign[k]; return '<th class="i" style="background:#d9d9d9;border:1px solid #000">' + t + '</th>'; };
   const gS = sigOf(date), shown = k => true;
-  const sgI = k => '<td style="height:24mm;text-align:center;vertical-align:bottom;padding:0">' + (S.cfg.sign[k].img && shown(k) ? '<img class="sg" src="' + S.cfg.sign[k].img + '">' : '') + '</td>';
+  const sgI = k => '<td style="height:15mm;text-align:center;vertical-align:bottom;padding:0">' + (S.cfg.sign[k].img && shown(k) ? '<img class="sg" src="' + S.cfg.sign[k].img + '">' : '') + '</td>';
   const sgT = (f) => ['prep', 'rev', 'ack'].map(k => '<td class="c">' + f(S.cfg.sign[k], k) + '</td>').join('');
   const hse = (title, ks, extraTot) => '<div class="bx"><table><tr><th colspan="4">' + title + '</th></tr>' + hhead + ks.map(hrow).join('') + htot(ks) + '</table></div>';
   const ptwKeys = ptw.map(k => k);
@@ -11194,7 +11240,7 @@ function reportHtml(date, pv){
    + secHtml('AREA OF CONCERN / HIGHLIGHT', day.con || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 5)
    + '<div class="bar">NON-PRODUCTIVE TIME / DOWNTIME DETAILS</div><table class="sec dn" style="margin-top:1.6mm"><colgroup><col style="width:8%"><col style="width:8.5%"><col style="width:8%"><col style="width:9.5%"><col style="width:3.4mm"><col style="width:42%"><col style="width:3.4mm"><col></colgroup><tr><th>DATE</th><th>TIME</th><th>DOWNTIME</th><th>TYPE</th><th class="s"></th><th>REASON</th><th class="s"></th><th>REMARKS</th></tr>' + dnRows.replace(/<tr><td class="bc">&nbsp;<\/td>(.*?)<\/tr>$/, function(m){ return m.replace('<tr>', '<tr class="last">'); }) + '</table>'
    + '<div style="margin-top:2mm;font-size:6.8px">ATTACHMENT:<div style="padding-left:3mm">1) PROGRESS PHOTO (IF AVAILABLE)</div><div style="padding-left:3mm">2) S-CURVE</div></div></div>'
-   + '<table class="sig" style="width:auto;left:auto;right:3.4mm;width:62%"><tr><td class="lb" style="width:16%"></td>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr><tr><td class="lb"></td>' + sgI('prep') + sgI('rev') + sgI('ack') + '</tr><tr><td class="lb">NAME</td>' + sgT(s => E(s.name)) + '</tr><tr><td class="lb">POSITION</td>' + sgT(s => E(s.pos)) + '</tr><tr><td class="lb">DATE</td>' + sgT((s, k) => { if(!gS[k]) return fd(date); const t = new Date(gS[k].at); return fd(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); }) + '</tr></table>'
+   + '<table class="sig" style="width:auto;left:auto;right:3.4mm;width:73%"><tr><td class="lb" style="width:20%"></td>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr><tr><td class="lb"></td>' + sgI('prep') + sgI('rev') + sgI('ack') + '</tr><tr><td class="lb">NAME</td>' + sgT(s => E(s.name)) + '</tr><tr><td class="lb">POSITION</td>' + sgT(s => E(s.pos)) + '</tr><tr><td class="lb">DATE</td>' + sgT((s, k) => { if(!gS[k]) return fd(date); const t = new Date(gS[k].at); return fd(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); }) + '</tr></table>'
    + '</div></div>';
   const p3 = '<div class="pg"><div class="fr">' + hdHtml(date) + '<div class="in"><div class="bar">PROGRESS S-CURVE</div><div style="margin-top:1.6mm">' + sCurveSvg(date) + '</div>' + ((day.photos || []).length ? '<div class="bar">PROGRESS PHOTOS</div><div class="ph">' + day.photos.map(p => '<img src="' + p + '">').join('') + '</div>' : '') + '</div></div></div>';
   return '<!doctype html><html><head><meta charset="utf-8"><title>DPR ' + E(dprNo(date)) + ' ' + fd(date) + '</title><style>' + CSS_R + (pv ? 'body{background:#dfe4ea;padding:10px}.pg{margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.3)}' : '') + '</style></head><body>' + p1 + p2 + p3 + '</body></html>';
@@ -11324,13 +11370,13 @@ function projCards(){
   }).join('') + '<button class="dpr-pc add" id="dprNewProj" type="button">＋ New project</button></div>';
 }
 function tableRows(list, withActions){
-  return '<div style="overflow:auto"><table class="tbl dpr-t"><tr><th>DPR #</th><th>Date</th><th class="r">Planned</th><th class="r">Actual</th><th class="r">Var</th><th class="r">Pax</th><th class="r">Man-hrs</th><th class="r">Downtime h</th><th>Status</th><th></th></tr>'
-    + list.map(r => '<tr><td><b>' + E(r.no) + '</b></td><td>' + fd(r.d) + ' ' + dow(r.d) + '</td><td class="r">' + pc(r.sm.p1) + '</td><td class="r"><b>' + pc(r.sm.a1) + '</b></td><td class="r" style="color:' + r.ic[0] + '">' + (r.sm.v * 100).toFixed(2) + '%</td><td class="r">' + r.pax + '</td><td class="r">' + nz(r.mh) + '</td><td class="r">' + (r.dt ? r.dt.toFixed(2) : '–') + '</td><td><span class="dpr-st dpr-st-' + r.st + '">' + (r.st === 'Reviewed' ? '🔒 ' : '') + r.st + '</span></td><td style="white-space:nowrap"><button class="btn" data-open="' + r.d + '" type="button">Open</button> <button class="btn" data-prev="' + r.d + '" type="button">Preview</button></td></tr>').join('') + '</table></div>';
+  return '<div style="overflow:auto"><table class="tbl dpr-t sx-grid"><tr><th>DPR #</th><th>Date</th><th class="r">Planned</th><th class="r">Actual</th><th class="r">Var</th><th class="r">Pax</th><th class="r">Man-hrs</th><th class="r">Downtime h</th><th>Status</th><th></th></tr>'
+    + list.map(r => '<tr><td><b>' + E(r.no) + '</b></td><td>' + fd(r.d) + ' ' + dow(r.d) + '</td><td class="r">' + pc(r.sm.p1) + '</td><td class="r"><b>' + pc(r.sm.a1) + '</b></td><td class="r" style="color:' + r.ic[0] + '">' + (r.sm.v * 100).toFixed(2) + '%</td><td class="r">' + r.pax + '</td><td class="r">' + nz(r.mh) + '</td><td class="r">' + (r.dt ? r.dt.toFixed(2) : '–') + '</td><td><span class="dpr-st dpr-st-' + r.st + '">' + (r.st === 'Reviewed' ? '🔒 ' : '') + r.st + '</span></td><td style="white-space:nowrap"><button class="btn sm" data-open="' + r.d + '" type="button">Open</button> <button class="btn sm" data-prev="' + r.d + '" type="button">Preview</button></td></tr>').join('') + '</table></div>';
 }
 function dashHtml(){
   const s = projStats(R.active);
   let out = '<div class="note" style="margin:6px 0 8px"><b>Projects</b> — pick the project whose DPR you want to work on</div>' + projCards();
-  if(!s.n) return out + '<div class="box" style="margin-top:14px"><div class="note">No DPR yet for <b>' + E(projName(S)) + '</b>. Go to <b>Data</b> and create the first date, or fill in <b>Setup</b> first.</div></div>';
+  if(!s.n) return out + '<div class="box" style="margin-top:14px"><div class="note">No DPR yet for <b>' + E(projName(S)) + '</b>. Go to <b>Data</b> and create the first date, or fill in <b>Cover</b> (Register) first.</div></div>';
   const ic = varIcon(s.sm.v), k = (t, v, sub, col) => '<div class="dpr-k"><small>' + t + '</small><b' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   out += '<div class="dpr-h">' + E(projName(S)) + ' <span class="mut">· ' + E(S.cfg.contract || '') + (S.cfg.terminal ? ' · ' + E(S.cfg.terminal) : '') + '</span></div>';
   out += '<div class="dpr-kpis">' + k('Latest DPR', '#' + E(s.no), fdl(s.last) + ' (' + dow(s.last) + ')') + k('Planned (cumm)', pc(s.sm.p1), 'previous ' + pc(s.sm.p0)) + k('Actual (cumm)', pc(s.sm.a1), 'previous ' + pc(s.sm.a0)) + k('Variance', (s.sm.v * 100).toFixed(2) + '%', ic[1], ic[0])
