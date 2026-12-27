@@ -11152,7 +11152,7 @@ td+td,th+th{border-left:1px solid #000}
 .bx tr:last-child>th{border-bottom:0}.bx tr.ov>th{border-top:1px solid #000}
 .pv{background:#bfe3f6}.td{background:#fbdccd}.cm{background:#c6efce}
 .n{text-align:right;text-align:center}.blue{color:#1a3fe0}.b{font-weight:700}.c{text-align:center}.r{text-align:right}.i{font-style:italic}
-.nm{max-width:0;overflow:hidden;white-space:nowrap}
+.nm{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .ind{padding-left:5mm}
 .info td{background:#d9efd0;font-weight:700;text-align:center;border:1px solid #000;padding:.15mm 1mm}.info td.v{background:#eee;color:#e01010}
 .wx th{font-size:6.8px;padding:.25mm 1mm;border:1px solid #000}.wx .pk{background:#efd3f2;font-weight:700;border:1px solid #000;padding:.4mm 1mm}.wx .pk span{float:right;font-size:9px;line-height:1}.wx td.wl{background:#d9efd0;font-weight:700;text-decoration:underline;text-align:center;vertical-align:middle;border:1px solid #000}
@@ -11570,7 +11570,14 @@ function wire(el){
   on('#dprReopen', 'click', () => reopenDpr());
   on('#dprHSet', 'click', () => { UI.tab = 'setup'; render(); });
   on('#dprHHelp', 'click', () => { const H = window.__HUB, node = document.createElement('div'); node.innerHTML = '<p><b>Data</b> — pick a date (or create a new one), then fill weather, manpower, HSE, progress and photos.</p><p><b>Preview / Print</b> — the A4 report, 2 pages. Use Print / Save as PDF.</p><p><b>Setup</b> — project details, roles, activities and the planned curve.</p><p><b>Storage</b> — DPR data is kept on this device only (not on Google Sheets). Use Export regularly for a backup; it is also included in the hub Backup.</p>'; if(H && H.helpDlg) H.helpDlg({mod: 'dpr', title: 'Daily Progress Report', node}); else toast('DPR: data is kept on this device — Export for backup', 6000); });
-  on('#dprImp,#dprImpH', 'change', n => { const f = n.files[0]; if(!f) return; f.text().then(async t => { try{ const j = JSON.parse(t); if(j.v !== 1 || !j.days || !j.cfg) throw 0; if(!await zbConfirm('Replace ALL DPR data on this device with this file?')) return; keepUndo(); setS(j); save(true); render(); toast('✓ DPR imported'); }catch(e){ toast('Not a valid DPR backup file'); } }); });
+  on('#dprImp,#dprImpH', 'change', n => { const f = n.files[0]; if(!f) return; f.text().then(async t => { try{ const j = JSON.parse(t); if(j.v !== 1 || !j.days || !j.cfg) throw 0; const ds = Object.keys(j.days), same = ds.filter(d => S.days[d]), nlock = same.filter(d => statusOf(d) === 'Reviewed').length;
+        const ch = await zbChoice('How should this DPR backup be applied?', 'The file has <b>' + ds.length + '</b> daily report(s); <b>' + same.length + '</b> of them already exist here (same date)' + (nlock ? ' — <b>' + nlock + '</b> already signed (Reviewed) and would be overwritten' : '') + '.', [
+          {label: 'Merge by date (recommended)', sub: 'Dates in the file overwrite the same dates here. Other dates, plan and cover are kept.', value: 'merge', tone: 'primary'},
+          {label: 'Replace everything with this file', sub: 'Discards all current reports of this project and uses only this file.', value: 'all', tone: 'danger'},
+          {label: 'Cancel — do not import', value: null}]);
+        if(ch === null) return; keepUndo();
+        if(ch === 'merge'){ const m = clone(S); ds.forEach(d => { m.days[d] = j.days[d]; }); m.down = (m.down || []).filter(x => !(x.d in j.days)).concat((j.down || []).filter(x => x.d in j.days)); m.updatedAt = Date.now(); setS(m); } else setS(j);
+        save(true); render(); toast(ch === 'merge' ? '✓ Merged ' + ds.length + ' report(s) by date' : '✓ DPR imported'); }catch(e){ toast('Not a valid DPR backup file'); } }); });
   on('#dprReset,[data-dpract="reset"]', 'click', async () => { if(await zbConfirm('Discard all DPR data on this device and go back to the template data?')){ keepUndo(); setS(clone(SEED)); save(true); render(); } });
 }
 window.renderDpr = function(){ try{ render(); if(Date.now() - LOAD_AT > 60000) setTimeout(serverLoad, 150); else pill(); }catch(e){ console.error(e); const el = document.getElementById('dpr'); if(el) el.innerHTML = '<div class="note">DPR error: ' + E(e.message) + '</div>'; } };
