@@ -10894,7 +10894,18 @@ try{ window.__zbx = {index: () => INDEX, mwMine: () => mwMine(), mwRoles: () => 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<style id="dpr-css">#dpr .subtabs .subtab{display:inline-flex;align-items:center;gap:6px}#dpr .subtabs .subtab>.zi{display:inline-flex;margin:0;font-size:15px}#dpr .subtabs .subtab .dpr-cnt{margin-left:2px}
+<style id="dpr-css">#dpr .ctabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:-4px 0 14px;flex-wrap:wrap}#dpr .ctab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 14px 9px;border-radius:8px 8px 0 0;font:inherit;font-size:13.5px;font-weight:600;color:var(--text-faint);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}#dpr .ctab:hover{background:var(--hover);color:var(--text-dim)}#dpr .ctab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}#dpr .ctab>.zi{display:inline-flex;margin:0}#dpr .sx-fl{font-size:11px;font-weight:700;color:var(--text-faint)}
+#dpr .sx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}#dpr .sx-head h2{font-size:21px;line-height:26px;margin:0 0 4px;font-weight:700;letter-spacing:.01em}#dpr .sx-kick{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-faint);text-transform:uppercase;margin-bottom:4px}#dpr .sx-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#dpr .sx-split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}@media(max-width:1180px){#dpr .sx-split{grid-template-columns:1fr}}#dpr .sx-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+#dpr .sx-box{background:var(--panel);border:1px solid var(--border-soft,var(--border));border-radius:12px;min-width:0;box-shadow:var(--sh-1,none);margin-bottom:14px}#dpr .sx-split .sx-box{margin-bottom:0}#dpr .sx-boxh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border-soft,var(--border));flex-wrap:wrap}#dpr .sx-boxh h3{margin:0;font-size:14.5px;font-weight:700}#dpr .sx-boxh p{margin:2px 0 0;font-size:12.5px;color:var(--text-faint)}#dpr .sx-boxb{padding:16px}
+#dpr .sx-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}#dpr .sx-form.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1000px){#dpr .sx-form.c3{grid-template-columns:1fr}}#dpr .sx-field{display:flex;flex-direction:column;gap:5px}#dpr .sx-field.full{grid-column:1/-1}#dpr .sx-field label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint)}#dpr .sx-field input:not([type=file]){padding:9px 10px;font-size:13px;width:100%;box-sizing:border-box;border-radius:6px}#dpr .sx-sub{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--text-dim);margin-bottom:8px}
+#dpr .sx-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border:1px solid var(--border-soft,var(--border));border-radius:12px;background:var(--panel);margin-bottom:14px}#dpr .sx-flabel{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-dim)}#dpr .sx-fi{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--accent-bg,var(--panel2));font-size:12px}
+#dpr .sx-tog{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--panel2)}#dpr .sx-tog button{border:0;background:transparent;color:var(--text-dim);border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}#dpr .sx-tog button.on{background:var(--accent);color:var(--accent-ink,#06281d)}
+#dpr .sx-chips{display:flex;gap:6px;flex-wrap:wrap}#dpr .sx-chips button{border:1px solid var(--border);background:var(--panel);color:var(--text-dim);border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}#dpr .sx-chips button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}#dpr .sx-chips .n{margin-left:7px;opacity:.7;font-family:var(--mono);font-size:11px}#dpr .sx-q{flex:1 1 100%;padding:9px 12px;font-size:13px;border-radius:8px;box-sizing:border-box}
+#dpr .sx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}@media(max-width:900px){#dpr .sx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}#dpr .sx-s{background:var(--panel);border:1px solid var(--border-soft,var(--border));border-left:3px solid var(--kc,var(--accent));border-radius:10px;padding:12px 14px}#dpr .sx-s .k{font-size:12px;font-weight:700;color:var(--text-dim)}#dpr .sx-s .v{font-size:26px;font-weight:700;line-height:1.25}#dpr .sx-s .s{font-size:12px;color:var(--text-faint);font-family:var(--mono)}
+#dpr .sx-tw{overflow:auto;border-radius:0 0 12px 12px}#dpr table.sx-grid{border-collapse:collapse;width:100%;font-size:13px}#dpr .sx-grid th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border-soft,var(--border));white-space:nowrap}#dpr .sx-grid td{padding:10px 12px;border-bottom:1px solid var(--border-soft,var(--border));vertical-align:top}#dpr .sx-grid .n{text-align:right}#dpr .sx-grid tr.g td{background:var(--panel2);font-weight:700;cursor:pointer}#dpr .sx-grid tr.cur td{background:color-mix(in srgb,var(--accent) 7%,transparent)}#dpr .sx-grid .tg{display:inline-block;width:14px}#dpr .sx-faint{color:var(--text-faint);font-weight:400}#dpr .sx-tags{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}#dpr .sx-open{font-size:11px;font-weight:700;font-family:var(--mono);color:var(--ok,#16a34a);background:color-mix(in srgb,var(--ok,#16a34a) 14%,transparent);padding:2px 8px;border-radius:999px}#dpr .sx-racts{display:grid;grid-template-columns:auto auto;gap:5px;justify-content:start}#dpr .sx-racts .btn{white-space:nowrap;justify-content:center}
+#dpr .btn.sm{border-radius:8px;padding:5px 11px;font-size:12px}#dpr .btn.primary{background:var(--accent);color:var(--accent-ink,#06281d);border-color:var(--accent);font-weight:700}
+#dpr .subtabs .subtab{display:inline-flex;align-items:center;gap:6px}#dpr .subtabs .subtab>.zi{display:inline-flex;margin:0;font-size:15px}#dpr .subtabs .subtab .dpr-cnt{margin-left:2px}
 #dpr .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:6px 0 10px;overflow-x:auto;overflow-y:hidden}#dpr .tab-btn{font-size:14px;font-weight:600;padding:12px 18px 13px;color:var(--text-faint);background:transparent;border:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;margin-bottom:-1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer}#dpr .tab-btn:hover:not(.active){color:var(--text-dim);background:var(--hover)}#dpr .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}#dpr .tab-count{font-size:11.5px;font-weight:700;color:var(--text-faint);padding-left:2px}#dpr .tab-btn.active .tab-count{color:var(--accent)}
 #dpr .dpr-hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start;max-width:1000px}#dpr .dpr-hbox{border:1px solid var(--border);background:var(--panel);overflow:hidden}
 #dpr table.dpr-hse{border-collapse:collapse;width:100%;font-size:13px}#dpr .dpr-hse th,#dpr .dpr-hse td{border:1px solid var(--border);padding:3px 8px}#dpr .dpr-hse th{background:var(--panel2);font-weight:700;text-align:center;font-size:12px}#dpr .dpr-hse th.ttl{letter-spacing:.4px}#dpr .dpr-hse th.pv{background:#bfe3f6;color:#111}#dpr .dpr-hse th.td{background:#fbdccd;color:#111}#dpr .dpr-hse th.cm{background:#c6efce;color:#111}#dpr .dpr-hse td.nm{text-align:left}#dpr .dpr-hse td.n{text-align:center;width:64px}#dpr .dpr-hse td.blue{color:#2563eb}#dpr .dpr-hse td.in{padding:1px;width:76px}#dpr .dpr-hse td.in input{width:100%;text-align:center;border:0;background:transparent;color:#2563eb;font-weight:600;box-sizing:border-box}#dpr .dpr-hse td.in input:focus{background:var(--panel2);outline:1px solid var(--accent)}#dpr .dpr-hse tr.tot th{background:var(--panel2)}#dpr .dpr-hse tr.tot th:first-child{text-align:center}
@@ -11009,10 +11020,12 @@ async function reopenDpr(){
   if(!await zbConfirm('Re-open DPR #' + dprNo(UI.date) + '? The Reviewed signature is removed so it can be edited again.')) return;
   delete S.days[UI.date].sig.rev; save(true); render(); await serverSave();
 }
+let FLUSH = null;
+if(!window.__dprFlush){ window.__dprFlush = 1; ['pagehide', 'beforeunload'].forEach(ev => window.addEventListener(ev, () => { if(FLUSH){ const f = FLUSH; FLUSH = null; clearTimeout(saveT); f(); } })); document.addEventListener('visibilitychange', () => { if(document.hidden && FLUSH){ const f = FLUSH; FLUSH = null; clearTimeout(saveT); f(); } }); }
 function save(now){
   clearTimeout(saveT);
   const go = () => { S.updatedAt = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(R)); const st = document.getElementById('dprSaved'); if(st) st.textContent = '✓ saved on this device ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); }catch(e){ toast('⚠ Could not save (device storage full). Remove some photos or export a backup.', 8000); } };
-  if(now) go(); else saveT = setTimeout(go, 350);
+  if(now){ FLUSH = null; go(); } else { FLUSH = go; saveT = setTimeout(() => { FLUSH = null; go(); }, 350); }
   clearTimeout(SYNC_T); SYNC_T = setTimeout(serverSave, now ? 800 : 4000);
 }
 /* ---------- dates ---------- */
@@ -11031,7 +11044,7 @@ function agg(date, f){ let prev = 0, today = 0; dayList().forEach(d => { if(d < 
 const paxSum = (day, pre) => Object.keys(day.pax || {}).reduce((s, k) => s + (k.startsWith(pre + '|') ? N(day.pax[k]) : 0), 0);
 const mhOf = (pre) => d => paxSum(d, pre) * (pre === 'i' ? N(S.cfg.hrsI) : N(S.cfg.hrsD));
 const hseV = k => d => N((d.hse || {})[k]);
-function actFrac(a, date){ let f = 0; dayList().forEach(d => { if(d <= date) f += N((S.days[d].prog || {})[a.id]); }); return Math.min(1, f); }
+function actFrac(a, date){ let f = 0; dayList().forEach(d => { if(d <= date) f += N((S.days[d].prog || {})[a.id]); }); return Math.min(1, Math.round(f * 1e6) / 1e6); }
 function actualCum(date){ const T = totMh(); if(!T) return 0; return S.acts.reduce((s, a) => s + N(a.m) * actFrac(a, date), 0) / T; }
 function planAt(date){ const T = totMh(); if(!T) return 0; let v = 0; Object.keys(S.plan).sort().forEach(k => { if(k <= date) v = N(S.plan[k]); }); return Math.min(1, v / T); }
 const varIcon = v => v >= 0 ? ['#2e9d57', 'Completed / On track'] : v > N(S.cfg.amber) ? ['#f2a900', 'Delay (Medium Risk)'] : ['#d64545', 'Delay (High Risk)'];
@@ -11196,6 +11209,10 @@ const inp = (attr, val, o) => '<input ' + attr + ' value="' + E(val) + '" ' + (o
 function rowsEd(arr, key, cols){   // editable list of {d,s,a,r}
   return '<table class="tbl"><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th></th></tr>' + arr.map((r, i) => '<tr>' + cols.map(c => '<td>' + inp('data-l="' + key + '" data-i="' + i + '" data-f="' + c[0] + '"', r[c[0]] ?? '', 'style="width:100%"') + '</td>').join('') + '<td><button class="btn" data-del="' + key + '|' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" data-add="' + key + '">+ Add</button></div>';
 }
+function dprHead(date){
+  const day = S.days[date], sm = summary(date), ic = varIcon(sm.v);
+  return '<div id="dprHead">' + '<div class="box" style="margin-bottom:12px"><div class="note"><b>DPR # ' + E(dprNo(date)) + '</b> · ' + fdl(date) + ' (' + dow(date) + ') · Planned <b>' + pc(sm.p1) + '</b> · Actual <b>' + pc(sm.a1) + '</b> · Var <b style="color:' + ic[0] + '">' + (sm.v * 100).toFixed(2) + '%</b> ' + ic[1] + ' &nbsp; <span class="mut">No. override:</span> ' + inp('data-no="1"', day.no || '', 'style="width:56px" placeholder="' + dprNo(date) + '"') + '</div></div>' + '</div>';
+}
 function dailyHtml(date){
   const day = S.days[date]; if(day){ if(!day.eq) day.eq = []; if(!day.prow) day.prow = []; if(!day.paint) day.paint = {sys: '', coat: '', areaDesc: '', note: ''}; }
   if(!day) return '<div class="note">No report for this date yet. Pick a date above and press “Create”.</div>';
@@ -11212,7 +11229,7 @@ function dailyHtml(date){
   const acts = S.acts.filter(a => UI.onlyOpen ? (actFrac(a, date) < 1 || N((day.prog || {})[a.id]) > 0) : true).map(a => { const t = N((day.prog || {})[a.id]); return '<tr><td>' + E(a.id) + '</td><td>' + E(a.name) + '</td><td class="r">' + a.m + '</td><td>' + inp('type="number" min="0" max="100" step="1" data-prog="' + E(a.id) + '"', t ? Math.round(t * 1000) / 10 : '', 'style="width:64px"') + ' %</td><td class="r">' + Math.round(actFrac(a, date) * 100) + '%</td></tr>'; }).join('');
   const tdl = day.today.map((x, i) => '<tr><td>' + inp('data-l="today" data-i="' + i + '" data-f="t"', x.t, 'style="width:100%"') + '</td><td>' + inp('data-l="today" data-i="' + i + '" data-f="r"', x.r || '', 'style="width:100%"') + '</td><td><button class="btn" data-del="today|' + i + '">✕</button></td></tr>').join('');
   const SEG = [
-    '<div class="box" style="margin-bottom:12px"><div class="note"><b>DPR # ' + E(dprNo(date)) + '</b> · ' + fdl(date) + ' (' + dow(date) + ') · Planned <b>' + pc(sm.p1) + '</b> · Actual <b>' + pc(sm.a1) + '</b> · Var <b style="color:' + ic[0] + '">' + (sm.v * 100).toFixed(2) + '%</b> ' + ic[1] + ' &nbsp; <span class="mut">No. override:</span> ' + inp('data-no="1"', day.no || '', 'style="width:56px" placeholder="' + dprNo(date) + '"') + '</div></div>',
+    dprHead(date),
     '<div class="box" style="margin-bottom:12px"><div class="note"><b>Weather</b> ' + ['Morning', 'Evening', 'Night'].map((n, i) => n + ' <select data-w="' + i + '">' + Object.keys(WX).map(w => '<option' + (day.w[i] === w ? ' selected' : '') + '>' + w + '</option>').join('') + '</select>').join(' &nbsp; ') + '</div></div>',
     '<div class="row-btns"><label class="note"><input type="checkbox" id="dprAllRoles"' + (UI.allRoles ? ' checked' : '') + '> show all roles</label><button class="btn" id="dprAddRole">+ New role</button></div>',
     '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">' + paxBox('p') + paxBox('i') + paxBox('d') + '</div>',
@@ -11244,11 +11261,12 @@ function setupHtml(){
     '<div class="box" style="margin-bottom:12px"><div class="note"><b>Activities (budgeted man-hours)</b> — total <b>' + totMh() + '</b> · edit the planned dates, then rebuild the plan curve</div><div style="padding:0 12px;overflow:auto"><table class="tbl"><tr><th>ID</th><th>Activity</th><th>Start</th><th>Finish</th><th>Man-hrs</th><th></th></tr>' + S.acts.map((a, i) => '<tr><td>' + inp('data-ac="' + i + '" data-f="id"', a.id, 'style="width:110px"') + '</td><td>' + inp('data-ac="' + i + '" data-f="name"', a.name, 'style="width:100%"') + '</td><td>' + inp('data-ac="' + i + '" data-f="s"', String(a.s).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="f"', String(a.f).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="m"', a.m, 'type="number" style="width:64px"') + '</td><td><button class="btn" data-delac="' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" id="dprAddAc">+ Add activity</button><button class="btn" id="dprPlan">Rebuild planned curve from dates (replaces ' + Object.keys(S.plan).length + ' plan points)</button></div></div></div>',
     '<div class="box"><div class="note"><b>Backup</b> · data is kept on this device and is included in the hub Backup. <button class="btn" id="dprExp">⬇ Export JSON</button> <label class="btn">⬆ Import JSON<input type="file" accept=".json" id="dprImp" style="display:none"></label> <button class="btn" id="dprReset">Reset to template</button></div></div>'
   ];
-  const SS = [['cover', 'Cover', [0, 1, 2]], ['acts', 'Activities & plan', [3]], ['bk', 'Backup & project', [4]]];
+  const SS = [['cover', 'Cover', [0, 1, 2]], ['acts', 'Activities & plan', [3]], ['bk', 'Backup', [4]]];
   if(UI.ssub === 'proj' || UI.ssub === 'sign') UI.ssub = 'cover';
   const cur = SS.filter(s => s[0] === UI.ssub)[0] || SS[0];
   const arch = '<div class="box" style="margin-top:12px"><div class="note"><b>Project</b> · ' + E(projName(S)) + ' <button class="btn" id="dprArchive" type="button">' + (S.cfg.archived ? '↩ Un-archive project' : '🗄 Archive project') + '</button> <span class="mut">Archived projects are hidden from the list; nothing is deleted.</span></div></div>';
-  return cur[2].map(k => SEG[k]).join('') + (cur[0] === 'bk' ? arch : '');
+  if(cur[0] === 'cover') return coverHtml();
+  return sxHead(cur[0] === 'acts' ? 'Plan' : 'Data', cur[0] === 'acts' ? 'Activities &amp; plan' : 'Backup &amp; restore') + cur[2].map(k => SEG[k]).join('');
 }
 function dayFlow(){
   const d = UI.date, day = S.days[d]; if(!day) return '';
@@ -11306,19 +11324,61 @@ function dashHtml(){
   if(todo.length) out += '<div class="box" style="margin-top:14px"><div class="note"><b>Waiting for sign-off</b> — ' + todo.length + ' report(s): ' + todo.slice(-12).reverse().map(d => '<a href="#" data-open="' + d + '">#' + E(dprNo(d)) + ' ' + fd(d) + ' (' + statusOf(d) + ')</a>').join(' · ') + '</div></div>';
   return out;
 }
+function sxHead(k, t, acts){ return '<div class="sx-head"><div><div class="sx-kick">' + k + '</div><h2>' + t + '</h2></div><div class="sx-acts">' + (acts || '') + '</div></div>'; }
 function regBar(){
-  const n = dayList().length, RS = [['overall', '📋 Overall', ' <span class="dpr-cnt">' + n + '</span>'], ['cover', '📝 Cover', ''], ['acts', '📈 Activities & plan', ' <span class="dpr-cnt">' + (S.acts || []).length + '</span>'], ['bk', '💾 Backup & project', '']];
+  const n = dayList().length, RS = [['overall', '▤ Overall', ''], ['cover', '📝 Cover', ''], ['acts', '📈 Activities & plan', ' <span class="sx-fl">' + (S.acts || []).length + '</span>'], ['bk', '💾 Backup', '']];
   if(!RS.some(s => s[0] === UI.ssub)) UI.ssub = 'overall';
-  return '<div class="subtabs dpr-sub no-print" role="tablist">' + RS.map(s => '<button class="subtab" role="tab" data-ssub="' + s[0] + '" aria-selected="' + (s[0] === UI.ssub) + '">' + s[1] + s[2] + '</button>').join('') + '</div>';
+  return '<div class="ctabs no-print" role="tablist">' + RS.map(s => '<button class="ctab" role="tab" data-ssub="' + s[0] + '" aria-selected="' + (s[0] === UI.ssub) + '">' + s[1] + s[2] + '</button>').join('') + '</div>';
 }
 function regHtml(){
   if(UI.ssub !== 'overall') return regBar() + setupHtml();
   return regBar() + regList();
 }
+const regMon = d => d.slice(0, 7), monLbl = m => new Date(m + '-01T00:00:00').toLocaleString('en-GB', {month: 'short', year: 'numeric'});
+function regRows(){
+  const F = UI.regF || 'All', M = UI.regM || 'all', Q = String(UI.regQ || '').toLowerCase().trim();
+  return dayList().map(dayRow).reverse().filter(r => (F === 'All' || r.st === F) && (M === 'all' || regMon(r.d) === M) && (!Q || (r.no + ' ' + fd(r.d) + ' ' + dow(r.d) + ' ' + r.st).toLowerCase().indexOf(Q) >= 0));
+}
+function regBoxInner(){
+  const rows = regRows(), shut = UI.regShut || (UI.regShut = {}), mons = []; rows.forEach(r => { if(mons.indexOf(regMon(r.d)) < 0) mons.push(regMon(r.d)); });
+  let body = '';
+  mons.forEach(m => {
+    const g = rows.filter(r => regMon(r.d) === m), cl = shut[m];
+    body += '<tr class="g" data-rt="' + m + '" title="Click to ' + (cl ? 'show' : 'hide') + ' the reports of ' + monLbl(m) + '"><td colspan="10"><span class="tg">' + (cl ? '▸' : '▾') + '</span> 📅 ' + monLbl(m) + ' <span class="sx-faint">· ' + g.length + ' DPR(s) · avg actual ' + pc(g.reduce((s, r) => s + r.sm.a1, 0) / g.length) + '</span></td></tr>';
+    if(!cl) g.forEach(r => { const sg = sigOf(r.d), sgt = (sg.prep ? 'P: ' + E(sg.prep.by) : '') + (sg.rev ? '<br>R: ' + E(sg.rev.by) : '');
+      body += '<tr' + (r.d === UI.date ? ' class="cur"' : '') + '><td><div class="mono"><b>DPR # ' + E(r.no) + '</b></div><div class="sx-tags"><span class="dpr-st dpr-st-' + r.st + '">' + (r.st === 'Reviewed' ? '🔒 ' : '') + r.st + '</span>' + (r.d === UI.date ? ' <span class="sx-open">● Open now</span>' : '') + '</div></td>'
+       + '<td class="mono">' + fd(r.d) + '<div class="sx-faint">' + dow(r.d) + '</div></td><td class="n mono">' + pc(r.sm.p1) + '</td><td class="n mono"><b>' + pc(r.sm.a1) + '</b></td><td class="n mono" style="color:' + r.ic[0] + '">' + (r.sm.v * 100).toFixed(2) + '%</td><td class="n">' + r.pax + '</td><td class="n mono">' + nz(r.mh) + '</td><td class="n mono">' + (r.dt ? r.dt.toFixed(2) : '–') + '</td><td class="sx-faint" style="font-size:12px">' + (sgt || '–') + '</td>'
+       + '<td><div class="sx-racts"><button class="btn sm" data-ro="' + r.d + '" type="button">Open</button> <button class="btn sm" data-rp="' + r.d + '" type="button">🖨 Preview</button> <button class="btn sm" data-rn="' + r.d + '" type="button" title="New DPR on the next day: same weather and manpower, no progress">⧉ Next day</button></div></td></tr>'; });
+  });
+  if(!rows.length) body = '<tr><td colspan="10" class="sx-faint" style="padding:18px">No reports match these filters.</td></tr>';
+  return '<div class="sx-boxh"><div><h3>All reports by month</h3><p>' + rows.length + ' DPR(s) · ' + E(projName(S)) + '</p></div><div class="sx-acts"><button class="btn sm" data-rall="shut" type="button">▸ Collapse all</button><button class="btn sm" data-rall="open" type="button">▾ Expand all</button></div></div>'
+   + '<div class="sx-tw"><table class="sx-grid"><thead><tr><th>DPR no. · status</th><th>Date</th><th class="n">Planned</th><th class="n">Actual</th><th class="n">Var</th><th class="n">Pax</th><th class="n">Man-hrs</th><th class="n">Downtime h</th><th>Sign-off</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>';
+}
 function regList(){
-  const F = UI.regF || 'All', all = dayList().map(dayRow).reverse(), list = all.filter(r => F === 'All' || r.st === F);
-  const chip = t => '<button class="chip' + (F === t ? ' on' : '') + '" data-regf="' + t + '" type="button">' + t + ' <span class="dpr-cnt">' + (t === 'All' ? all.length : all.filter(r => r.st === t).length) + '</span></button>';
-  return '<div class="box"><div class="note"><b>' + E(projName(S)) + '</b> — all daily reports &nbsp; ' + ['All', 'Draft', 'Prepared', 'Reviewed'].map(chip).join(' ') + '</div><div style="padding:0 12px 12px">' + (list.length ? tableRows(list) : '<div class="note">Nothing here.</div>') + '</div></div>';
+  const F = UI.regF || 'All', M = UI.regM || 'all', all = dayList().map(dayRow), cnt = s => all.filter(r => r.st === s).length;
+  const mons = []; all.slice().reverse().forEach(r => { if(mons.indexOf(regMon(r.d)) < 0) mons.push(regMon(r.d)); });
+  const last = all[all.length - 1];
+  const tog = [['All', '📋 All', all.length], ['Draft', '✎ Draft', cnt('Draft')], ['Prepared', '✍ Prepared', cnt('Prepared')], ['Reviewed', '🔒 Reviewed', cnt('Reviewed')]];
+  const stat = (k, v, s, c) => '<div class="sx-s" style="--kc:' + c + '"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
+  return sxHead('All reports · ' + E(projName(S)), 'DPR Register', '<button class="btn primary" data-dpract="regnew" type="button">＋ New DPR</button>')
+   + '<div class="sx-filters"><span class="sx-flabel"><span class="sx-fi">👁</span>Show</span><div class="sx-tog">' + tog.map(t => '<button type="button" data-regf="' + t[0] + '" class="' + (F === t[0] ? 'on' : '') + '">' + t[1] + ' (' + t[2] + ')</button>').join('') + '</div>'
+   + '<span class="sx-flabel"><span class="sx-fi">📅</span>Month</span><div class="sx-chips"><button type="button" data-regm="all" class="' + (M === 'all' ? 'on' : '') + '">All<span class="n">' + all.length + '</span></button>' + mons.map(m => '<button type="button" data-regm="' + m + '" class="' + (M === m ? 'on' : '') + '">' + monLbl(m) + '<span class="n">' + all.filter(r => regMon(r.d) === m).length + '</span></button>').join('') + '</div>'
+   + '<input id="dprRegQ" class="sx-q" type="search" placeholder="Search DPR no, date, status…" value="' + E(UI.regQ || '') + '" autocomplete="off"></div>'
+   + '<div class="sx-stats">' + stat('All DPRs', all.length, last ? 'Latest ' + fd(last.d) + ' · actual ' + pc(last.sm.a1) : '—', 'var(--accent)') + stat('Draft', cnt('Draft'), 'not yet signed', 'var(--warn,#d97706)') + stat('Prepared', cnt('Prepared'), 'waiting for review', 'var(--info,#3b82f6)') + stat('Reviewed', cnt('Reviewed'), 'locked', 'var(--ok,#16a34a)') + '</div>'
+   + '<div class="sx-box" id="dprRegBox">' + regBoxInner() + '</div>';
+}
+function coverHtml(){
+  const c = S.cfg, f = (k, l, o) => '<div class="sx-field' + (o && o.full ? ' full' : '') + '"><label>' + l + '</label>' + inp('data-cfg="' + k + '"', c[k] ?? '', o && o.t ? 'type="' + o.t + '"' : '') + '</div>';
+  const sg = (k, t) => '<div><div class="sx-sub">' + t + '</div><div class="sx-form" style="grid-template-columns:1fr">' + ['name', 'pos'].concat(k === 'ack' ? [] : ['email']).map(f2 => '<div class="sx-field"><label>' + (f2 === 'email' ? 'Company e-mail (who may sign)' : f2 === 'pos' ? 'Position' : 'Name') + '</label>' + inp('data-sg="' + k + '|' + f2 + '"', c.sign[k][f2]) + '</div>').join('') + '<div class="sx-field"><label>Signature / stamp image</label><input type="file" accept="image/*" data-sgimg="' + k + '">' + (c.sign[k].img ? '<div style="margin-top:4px"><img src="' + c.sign[k].img + '" style="height:32px"> <button class="btn sm" data-sgclr="' + k + '" type="button">remove</button></div>' : '') + '</div></div></div>';
+  const logo = (k, l) => '<div class="sx-field"><label>' + l + '</label><input type="file" accept="image/*" data-logo="' + k + '">' + (c[k] ? '<img src="' + c[k] + '" style="height:36px;margin-top:4px;align-self:flex-start;background:#fff;padding:2px;border-radius:4px">' : '') + '</div>';
+  return sxHead('Cover', 'Daily Progress Report', '<button class="btn" data-dpract="prevlast" type="button">🖨 Preview report</button>')
+   + '<div class="sx-split"><div class="sx-col"><div class="sx-box"><div class="sx-boxh"><h3>Report details</h3></div><div class="sx-boxb"><div class="sx-form">'
+   + f('name', 'Project short name (shown in the project list)', {full: 1}) + f('form', 'Form No. (top right)') + f('contract', 'Contract No.') + f('ero', 'eRO No.') + f('terminal', 'Terminal')
+   + f('t1', 'Title 1', {full: 1}) + f('t2', 'Title 2 (work scope)', {full: 1}) + f('t3', 'Title 3', {full: 1}) + f('project', 'Activity name (progress summary)', {full: 1})
+   + '</div></div></div><div class="sx-box"><div class="sx-boxh"><h3>Sign-off</h3><p>Who prepares, reviews and acknowledges — shown in the report and checked on sign</p></div><div class="sx-boxb"><div class="sx-form c3">' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</div></div></div></div>'
+   + '<div class="sx-col"><div class="sx-box"><div class="sx-boxh"><h3>Logos</h3></div><div class="sx-boxb"><div class="sx-form">' + logo('logo1', 'Logo 1 (left)') + logo('logo2', 'Logo 2 (right)') + '</div></div></div>'
+   + '<div class="sx-box"><div class="sx-boxh"><h3>Plan &amp; thresholds</h3></div><div class="sx-boxb"><div class="sx-form">' + f('scStart', 'S-curve start', {t: 'date'}) + f('scEnd', 'S-curve end', {t: 'date'}) + f('hrsI', 'Indirect hrs / day', {t: 'number'}) + f('hrsD', 'Direct hrs / day', {t: 'number'}) + f('amber', 'Amber threshold (var &gt; this)', {t: 'number', full: 1}) + '</div></div></div>'
+   + '<div class="sx-box"><div class="sx-boxh"><h3>Project</h3></div><div class="sx-boxb"><div style="font-weight:600;margin-bottom:8px">' + E(projName(S)) + '</div><button class="btn" id="dprArchive" type="button">' + (S.cfg.archived ? '↩ Un-archive project' : '🗄 Archive project') + '</button><div class="sx-faint" style="margin-top:8px;font-size:12px">Archived projects are hidden from the list; nothing is deleted.</div></div></div></div></div>';
 }
 function dayBar(){
   const L = dayList(), opts = L.slice().reverse().map(d => '<option value="' + d + '"' + (d === UI.date ? ' selected' : '') + '>#' + dprNo(d) + ' · ' + fd(d) + ' ' + dow(d) + (statusOf(d) === 'Draft' ? '' : ' · ' + (statusOf(d) === 'Reviewed' ? '✔ Reviewed' : '◐ Prepared')) + '</option>').join('');
@@ -11366,15 +11426,28 @@ function wire(el){
   on('[data-tab]', 'click', n => { UI.tab = n.dataset.tab; render(); });
   on('#dprDate', 'change', n => { UI.date = n.value; render(); });
   on('#dprCreate', 'click', () => { const v = el.querySelector('#dprNew').value; if(!v) return toast('Pick a date first'); if(!S.days[v]) S.days[v] = emptyDay(); UI.date = v; UI.tab = 'daily'; save(true); render(); });
-  on('#dprCopy,[data-dpract="copy"]', 'click', () => { const p = day(); if(!p) return; let n = addD(UI.date, 1); while(S.days[n]) n = addD(n, 1); const d = emptyDay(); d.w = p.w.slice(); d.pax = clone(p.pax); d.eq = clone(p.eq || []); d.prow = clone(p.prow || []); d.paint = clone(p.paint || d.paint); S.days[n] = d; UI.date = n; save(true); render(); toast('Created ' + fd(n) + ' — manpower copied, progress empty'); });
+  const copyNext = (from, toDaily) => { if(from) UI.date = from; const p = day(); if(!p) return toast('No report to copy from — create the first date in Daily input.'); let n = addD(UI.date, 1); while(S.days[n]) n = addD(n, 1); const d = emptyDay(); d.w = p.w.slice(); d.pax = clone(p.pax); d.eq = clone(p.eq || []); d.prow = clone(p.prow || []); d.paint = clone(p.paint || d.paint); S.days[n] = d; UI.date = n; if(toDaily) UI.tab = 'daily'; save(true); render(); toast('Created ' + fd(n) + ' — manpower copied, progress empty'); };
+  on('#dprCopy,[data-dpract="copy"]', 'click', () => copyNext());
+  on('[data-dpract="regnew"]', 'click', () => { const L = dayList(); if(!L.length){ const t = new Date(), v = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); S.days[v] = emptyDay(); UI.date = v; UI.tab = 'daily'; save(true); render(); } else copyNext(L[L.length - 1], true); });
+  on('[data-dpract="prevlast"]', 'click', () => { const L = dayList(); if(!L.length) return toast('No report yet'); UI.date = L[L.length - 1]; UI.tab = 'preview'; render(); });
+  on('[data-regm]', 'click', n => { UI.regM = n.dataset.regm; render(); });
+  on('#dprRegQ', 'input', n => { UI.regQ = n.value; const b = el.querySelector('#dprRegBox'); if(b) b.innerHTML = regBoxInner(); });
+  const rb = el.querySelector('#dprRegBox');
+  if(rb) rb.onclick = e => { const t = e.target.closest('[data-ro],[data-rp],[data-rn],[data-rt],[data-rall]'); if(!t) return;
+    if(t.dataset.ro){ UI.date = t.dataset.ro; UI.tab = 'daily'; render(); }
+    else if(t.dataset.rp){ UI.date = t.dataset.rp; UI.tab = 'preview'; render(); }
+    else if(t.dataset.rn){ copyNext(t.dataset.rn, true); }
+    else { const sh = UI.regShut || (UI.regShut = {}); if(t.dataset.rt) sh[t.dataset.rt] = !sh[t.dataset.rt]; else dayList().forEach(d => { sh[regMon(d)] = t.dataset.rall === 'shut'; }); rb.innerHTML = regBoxInner(); } };
   on('[data-pax]', 'input', n => { const v = n.value === '' ? 0 : N(n.value); if(v) day().pax[n.dataset.pax] = v; else delete day().pax[n.dataset.pax]; upd(); });
   on('[data-hse]', 'input', n => { const v = n.value === '' ? 0 : N(n.value); if(v) day().hse[n.dataset.hse] = v; else delete day().hse[n.dataset.hse]; upd();
     const g = el.querySelector('[data-hgroups]'); if(!g) return; const grp = JSON.parse(g.getAttribute('data-hgroups'));
     Object.keys(grp).forEach(id => { let P = 0, T = 0; grp[id].forEach(k => { const a = agg(UI.date, hseV(k)); P += a.prev; T += a.today; const c = el.querySelector('[data-hc="' + k.replace(/"/g, '\\"') + '"]'); if(c && c.getAttribute('data-hc') === k) c.textContent = nz(a.cum); }); const r = el.querySelector('[data-hg="' + id + '"]'); if(r){ const t = r.querySelectorAll('th.n'); t[0].textContent = nz(P); t[1].textContent = nz(T); t[2].textContent = nz(P + T); } }); });
   on('[data-pt]', 'input', n => { day().paint[n.dataset.pt] = n.value; upd(); });
-  on('[data-prog]', 'change', n => { const v = Math.max(0, Math.min(100, N(n.value))) / 100; if(v) day().prog[n.dataset.prog] = v; else delete day().prog[n.dataset.prog]; save(); refresh(); });
+  const bindNo = () => on('[data-no]', 'change', n => { day().no = n.value.trim(); save(); const o = el.querySelector('#dprHead'); if(o) o.outerHTML = dprHead(UI.date); bindNo(); });
+  const liveHead = () => { const o = el.querySelector('#dprHead'); if(o && S.days[UI.date]){ o.outerHTML = dprHead(UI.date); bindNo(); } };
+  on('[data-prog]', 'change', n => { const v = Math.max(0, Math.min(100, N(n.value))) / 100; if(v) day().prog[n.dataset.prog] = v; else delete day().prog[n.dataset.prog]; save(); const a = S.acts.filter(x => x.id === n.dataset.prog)[0], tr = n.closest('tr'); if(a && tr) tr.lastElementChild.textContent = Math.round(actFrac(a, UI.date) * 100) + '%'; liveHead(); });
   on('[data-w]', 'change', n => { day().w[+n.dataset.w] = n.value; upd(); });
-  on('[data-no]', 'change', n => { day().no = n.value.trim(); save(); refresh(); });
+  bindNo();
   on('[data-txt]', 'input', n => { const k = n.dataset.txt; day()[k] = k === 'next' ? n.value.split('\n').map(s => s.trim()).filter(Boolean) : n.value; upd(); });
   on('[data-l]', 'input', n => { const a = day()[n.dataset.l], i = +n.dataset.i; a[i][n.dataset.f] = n.value; if(n.dataset.l === 'today') a[i].p = 1; upd(); });
   on('[data-add]', 'click', n => { const k = n.dataset.add; day()[k].push(k === 'today' ? {t: '', p: 1} : k === 'prow' ? {s: '', t: '', c: ''} : k === 'eq' ? {d: '', q: '', s: '', r: ''} : {d: '', s: '', a: '', r: ''}); save(); refresh(); });
