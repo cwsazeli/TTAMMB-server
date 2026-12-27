@@ -10932,7 +10932,7 @@ const fdl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); r
 const dow = s => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(pd(s)).getUTCDay()];
 const dayList = () => Object.keys(S.days).sort();
 const dprNo = d => { const L = dayList(), i = L.indexOf(d); const o = S.days[d] && S.days[d].no; return o ? o : String(i + 1).padStart(3, '0'); };
-const emptyDay = () => ({w: ['SUNNY', 'SUNNY', 'SUNNY'], pax: {}, hse: {}, prog: {}, today: [], next: [], rem: '', safety: '', incident: '', stq: [], si: [], mat: [], con: [], photos: []});
+const emptyDay = () => ({w: ['SUNNY', 'SUNNY', 'SUNNY'], pax: {}, hse: {}, prog: {}, today: [], next: [], rem: '', safety: '', incident: '', stq: [], si: [], mat: [], con: [], photos: [], eq: [], prow: [], paint: {sys: '', coat: '', areaDesc: '', note: ''}});
 /* ---------- calculations (same rules as the Excel) ---------- */
 const totMh = () => S.acts.reduce((s, a) => s + N(a.m), 0);
 function agg(date, f){ let prev = 0, today = 0; dayList().forEach(d => { if(d < date) prev += f(S.days[d]); else if(d === date) today += f(S.days[d]); }); return {prev, today, cum: prev + today}; }
@@ -10963,69 +10963,133 @@ function curve(date){
   return out;
 }
 /* ---------- report (A4 page 1 + 2) ---------- */
-const CSS_R = `*{box-sizing:border-box}body{margin:0;font:8.2px/1.25 Arial,Helvetica,sans-serif;color:#111}
-.pg{width:210mm;height:294mm;padding:7mm 8mm;background:#fff;position:relative;overflow:hidden;break-after:page}.pg:last-of-type{break-after:auto}html,body{height:auto}
+const CSS_R = `*{box-sizing:border-box}body{margin:0;font:6.5px/1.25 Verdana,Tahoma,"DejaVu Sans",Arial,sans-serif;color:#000}
+.pg{width:210mm;height:297mm;padding:6mm 7mm;background:#fff;position:relative;overflow:hidden;break-after:page}.pg:last-of-type{break-after:auto}html,body{height:auto}
 @page{size:A4 portrait;margin:0}
-.hd{display:flex;align-items:center;gap:8px;border:1px solid #000;padding:3px 6px}.hd img{height:40px;max-width:90px;object-fit:contain}.hd .t{flex:1;text-align:center}
-.t1{font-weight:700;font-size:8.5px}.t2{font-weight:700;font-size:10px;color:#1b7a3a}.t3{font-weight:800;font-size:12px;color:#1c4fa0;letter-spacing:.04em}
-table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:1.5px 3px;vertical-align:top}th{background:#d9e2f1;font-weight:700;text-align:center}
-.sh{background:#1c3c78;color:#fff;font-weight:700;padding:2px 4px;border:1px solid #000;margin-top:4px;font-size:8.5px}
-.r{text-align:right}.c{text-align:center}.b{font-weight:700}.g{background:#eef2f8}.row{display:flex;gap:4px}.row>*{flex:1;min-width:0}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle}.ph{display:flex;flex-wrap:wrap;gap:4px}.ph img{height:62mm;max-width:90mm;object-fit:cover;border:1px solid #444}
-.sg{height:20px;object-fit:contain;max-width:60px}.mut{color:#777}`;
-const tbl = (head, rows, w) => '<table>' + (head ? '<tr>' + head.map((h, i) => '<th' + (w && w[i] ? ' style="width:' + w[i] + '"' : '') + '>' + E(h) + '</th>').join('') + '</tr>' : '') + rows.map(r => '<tr>' + r.map(c => (c && c.h != null) ? '<td' + (c.c ? ' class="' + c.c + '"' : '') + '>' + c.h + '</td>' : '<td>' + E(c) + '</td>').join('') + '</tr>').join('') + '</table>';
-const nz = v => v ? String(Math.round(v * 100) / 100) : '-';
+.fr{border:1px solid #000;height:100%;position:relative}
+.hd{display:flex;border-bottom:1px solid #000;min-height:23mm}
+.hd .l1,.hd .l2{display:flex;align-items:center;justify-content:center;border-right:1px solid #000;width:18.5%}
+.hd img{max-height:18mm;max-width:88%;object-fit:contain}
+.hd .t{flex:1;text-align:center;padding:1.5mm 2mm;display:flex;flex-direction:column;justify-content:center}
+.t0{font-weight:700;font-size:9.2px}.t1{font-weight:700;font-size:9.2px;text-transform:uppercase;line-height:1.35}.t2{font-weight:700;font-size:7.3px;color:#12a548;margin-top:.8mm}.t3{font-weight:700;font-size:11px;color:#1a4fd0;margin-top:1.6mm}
+.in{padding:0 3.4mm}.form{text-align:right;font-weight:700;font-size:6.5px;padding:.8mm 3.4mm 0}
+.g3{display:grid;grid-template-columns:34fr 29fr 34fr;column-gap:3.4mm;row-gap:1.3mm}
+.bar{background:#c3eec9;border:1.4px solid #000;text-align:center;font-weight:700;font-size:6.9px;padding:.3mm 0;margin-top:1.6mm}.g3 .bar{margin-top:0}
+.bx{border:1px solid #000}.col{display:flex;flex-direction:column;gap:1.8mm}.grow{flex:1}
+table{border-collapse:collapse;width:100%}th,td{padding:.12mm 1.2mm;vertical-align:top}
+th{background:#d9d9d9;font-weight:700;text-align:center;border:0;border-bottom:1px solid #000}
+td+td,th+th{border-left:1px solid #000}
+.bx tr:last-child>th{border-bottom:0}.bx tr.ov>th{border-top:1px solid #000}
+.pv{background:#bfe3f6}.td{background:#fbdccd}.cm{background:#c6efce}
+.n{text-align:right;text-align:center}.blue{color:#1a3fe0}.b{font-weight:700}.c{text-align:center}.r{text-align:right}.i{font-style:italic}
+.nm{max-width:0;overflow:hidden;white-space:nowrap}
+.ind{padding-left:5mm}
+.info td{background:#d9efd0;font-weight:700;text-align:center;border:1px solid #000;padding:.15mm 1mm}.info td.v{background:#eee;color:#e01010}
+.wx th{font-size:6.8px;padding:.25mm 1mm;border:1px solid #000}.wx .pk{background:#efd3f2;font-weight:700;border:1px solid #000;padding:.4mm 1mm}.wx .pk span{float:right;font-size:9px;line-height:1}.wx td.wl{background:#d9efd0;font-weight:700;text-decoration:underline;text-align:center;vertical-align:middle;border:1px solid #000}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle}
+.ln{height:2.7mm;line-height:2.7mm;padding:0 1.5mm;white-space:nowrap;overflow:hidden}.ln.w{white-space:normal;height:auto;line-height:1.3;padding-top:.3mm;padding-bottom:.3mm}
+.sub{background:#d9d9d9;font-weight:700;padding:.3mm 1.5mm}
+.hb{text-align:center;font-weight:700;padding:.5mm 0;border-bottom:1px solid #000}
+.sec th.s,.sec td.s{border:0;background:#fff;width:3.4mm;padding:0}.sec td.bc{border-left:1px solid #000;border-right:1px solid #000;height:2.7mm}.sec tr.last td.bc{border-bottom:1px solid #000}.sec tr.last td.bc+td.bc{border-left:1px solid #000}
+.sec th{border:1px solid #000}
+.ph{display:flex;flex-wrap:wrap;gap:4px;padding:3mm}.ph img{height:62mm;max-width:90mm;object-fit:cover;border:1px solid #444}
+.sg{height:19mm;object-fit:contain;max-width:100%}.sig{position:absolute;left:3.4mm;right:3.4mm;bottom:3mm}.sig td,.sig th{border:1px solid #000}.sig .lb{border:0;font-size:6.6px;padding:.2mm 1mm}
+.mut{color:#777}`;
+const nz = v => String(Math.round(N(v) * 100) / 100);
+const fz = v => N(v).toFixed(2);
 function hdHtml(date){
-  const c = S.cfg;
-  return '<div class="hd">' + (c.logo1 ? '<img src="' + c.logo1 + '">' : '') + '<div class="t"><div class="t1">' + E(c.t1) + '</div><div class="t2">' + E(c.t2) + '</div><div class="t3">' + E(c.t3) + '</div></div>' + (c.logo2 ? '<img src="' + c.logo2 + '">' : '') + '</div>'
-   + '<div class="row" style="margin-top:3px"><table style="flex:1.6"><tr><td class="g b">CONTRACT NO.</td><td>' + E(c.contract) + '</td></tr><tr><td class="g b">DAILY PROGRESS REPORT #</td><td class="b">' + E(dprNo(date)) + '</td></tr><tr><td class="g b">CUT-OFF REPORT (1900HRS)</td><td class="b">' + fdl(date) + ' (' + dow(date) + ')</td></tr></table>'
-   + '<table style="flex:1"><tr><th colspan="2">WEATHER</th></tr>' + ['MORNING', 'EVENING', 'NIGHT'].map((n, i) => { const w = ((S.days[date] || {}).w || [])[i] || 'SUNNY'; return '<tr><td class="g b">' + n + '</td><td>' + (WX[w] || '') + ' ' + E(w) + '</td></tr>'; }).join('') + '</table></div>';
+  const c = S.cfg, dy = S.days[date] || {};
+  const wx = ['MORNING', 'EVENING', 'NIGHT'].map((n, i) => { const w = (dy.w || [])[i] || 'SUNNY'; return '<td class="pk">' + E(w) + '<span>' + (WX[w] || '') + '</span></td>'; });
+  const pt = String(c.t2 || '').trim(), pfx = /^project title/i.test(pt) ? '' : 'PROJECT TITLE : ';
+  return '<div class="hd"><div class="l1">' + (c.logo1 ? '<img src="' + c.logo1 + '">' : '') + '</div><div class="l2">' + (c.logo2 ? '<img src="' + c.logo2 + '">' : '') + '</div>'
+   + '<div class="t"><div class="t0">CONTRACT TITLE :</div><div class="t1">' + E(c.t1) + '</div>' + (pt ? '<div class="t2">' + pfx + E(pt) + '</div>' : '') + '<div class="t3">' + E(c.t3 || 'DAILY PROGRESS REPORT') + '</div></div></div>'
+   + '<div class="form">FORM NO. : ' + E(c.form || 'ZNESB/GEN/O/06-015') + '</div>'
+   + '<div class="in"><div class="g3" style="margin-top:.4mm"><table class="info" style="grid-column:1/3"><tr><td style="width:62%">CONTRACT NO.</td><td class="v">' + E(c.contract) + '</td></tr><tr><td>DAILY PROGRESS REPORT #</td><td class="v">' + E(dprNo(date)) + '</td></tr><tr><td>CUT-OFF REPORT (1900HRS)</td><td class="v">' + fd(date) + '</td></tr></table>'
+   + '<table class="wx"><tr><td class="wl" rowspan="2" style="width:25%">WEATHER</td><th class="pv" style="background:#bdd7ee">MORNING</th><th style="background:#bdd7ee">EVENING</th><th style="background:#bdd7ee">NIGHT</th></tr><tr>' + wx.join('') + '</tr></table></div></div>';
+}
+function lines(arr, n){ const a = arr.slice(); while(a.length < (n || 0)) a.push(''); return a; }
+function secHtml(title, items, labels, keys, minRows){
+  const rows = lines(items, minRows || 3);
+  return '<div class="bar" style="margin-top:2mm">' + title + '</div><table class="sec" style="margin-top:1.6mm"><colgroup><col style="width:34%"><col style="width:3.4mm"><col style="width:14.5%"><col style="width:14.5%"><col style="width:3.4mm"><col></colgroup><tr><th>' + labels[0] + '</th><th class="s"></th><th>' + labels[1] + '</th><th>' + labels[2] + '</th><th class="s"></th><th>' + labels[3] + '</th></tr>'
+   + rows.map((r, i) => '<tr' + (i === rows.length - 1 ? ' class="last"' : '') + '><td class="bc">' + E((r && r[keys[0]]) || '') + '</td><td class="s"></td><td class="bc">' + E((r && r[keys[1]]) || '') + '</td><td class="bc">' + E((r && r[keys[2]]) || '') + '</td><td class="s"></td><td class="bc">' + E((r && r[keys[3]]) || '') + '</td></tr>').join('') + '</table>';
 }
 function reportHtml(date, pv){
   const day = S.days[date] || emptyDay(), sm = summary(date), M = sm.M, H = S.hseKeys;
-  const hv = k => agg(date, hseV(k)); const hr = k => { const a = hv(k); return [k, {h: nz(a.cum - a.today), c: 'r'}, {h: nz(a.today), c: 'r'}, {h: nz(a.cum), c: 'r'}]; };
+  const pt = day.paint || {}, prow = day.prow || [], eq = day.eq || [];
+  const hv = k => agg(date, hseV(k));
+  const hrow = k => { const a = hv(k); return '<tr><td class="nm">' + E(k) + '</td><td class="n blue">' + nz(a.cum - a.today) + '</td><td class="n blue">' + nz(a.today) + '</td><td class="n">' + nz(a.cum) + '</td></tr>'; };
+  const htot = ks => { let p = 0, t = 0; ks.forEach(k => { const a = hv(k); p += a.cum - a.today; t += a.today; }); return '<tr><th>TOTAL</th><th class="n">' + nz(p) + '</th><th>' + nz(t) + '</th><th>' + nz(p + t) + '</th></tr>'; };
   const ptw = H.slice(0, 2), lead = H.slice(2, 15), lag = H.slice(15);
-  const tot = ks => { let p = 0, t = 0; ks.forEach(k => { const a = hv(k); p += a.cum - a.today; t += a.today; }); return ['TOTAL', {h: nz(p), c: 'r b'}, {h: nz(t), c: 'r b'}, {h: nz(p + t), c: 'r b'}]; };
-  const mh = (n, a) => [n, {h: nz(a.prev), c: 'r'}, {h: nz(a.today), c: 'r'}, {h: nz(a.cum), c: 'r b'}];
-  const trade = pre => Object.keys(day.pax).filter(k => k.startsWith(pre + '|') && N(day.pax[k]) > 0).map(k => [k.slice(2), {h: String(day.pax[k]), c: 'r'}]);
-  const ti = trade('i'), td = trade('d'), tn = Math.max(ti.length, td.length);
-  const tr = []; for(let i = 0; i < tn; i++) tr.push([ti[i] ? ti[i][0] : '', {h: ti[i] ? ti[i][1].h : '', c: 'r'}, td[i] ? td[i][0] : '', {h: td[i] ? td[i][1].h : '', c: 'r'}]);
+  const hhead = '<tr><th style="width:55%;background:#fff"></th><th class="pv">Prev</th><th class="td">Today</th><th class="cm">Cumm</th></tr>';
+  const fill = n => { let s = ''; for(let i = 0; i < n; i++) s += '<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>'; return s; };
+  const mhRow = (n, a) => '<tr><td class="ind">' + n + '</td><td class="n blue">' + nz(a.prev) + '</td><td class="n blue">' + nz(a.today) + '</td><td class="n">' + nz(a.cum) + '</td></tr>';
+  const mhBox = (name, rows, tot, nf, ttl) => '<div class="bx"><table>' + (ttl ? '<tr><th colspan="4">' + ttl + '</th></tr>' : '') + '<tr><th style="text-align:left;width:46%">' + name + '</th><th class="pv">Prev</th><th class="td">Today</th><th class="cm">Cumm</th></tr>' + rows + fill(nf) + '<tr class="ov"><th>OVERALL</th><th colspan="3" style="border-left:1px solid #000">' + nz(tot) + '</th></tr></table></div>';
+  const roleQ = (pre, r) => N((day.pax || {})[pre + '|' + r]);
+  const used = (pre, r) => roleQ(pre, r) > 0 || agg(date, d => N((d.pax || {})[pre + '|' + r])).cum > 0;
+  const ri = (S.roles.i || []).filter(r => used('i', r)), rd = (S.roles.d || []).filter(r => used('d', r)), tn = Math.max(ri.length, rd.length, 12);
+  let trd = ''; for(let k = 0; k < tn; k++){ const a = ri[k], b = rd[k]; trd += '<tr><td class="nm">' + E(a || '') + '</td><td class="c">' + (a ? (roleQ('i', a) || '-') : '') + '</td><td class="nm">' + E(b || '') + '</td><td class="c">' + (b ? (roleQ('d', b) || '-') : '') + '</td></tr>'; }
   const ic = varIcon(sm.v);
-  const prog = [[{h: E(S.cfg.project), c: ''}, S.cfg.ero, S.cfg.terminal, {h: '<span class="dot" style="background:' + ic[0] + '"></span> ' + (sm.v * 100).toFixed(2) + '%', c: 'c b'}, {h: pc(sm.p0), c: 'r'}, {h: pc(sm.p1), c: 'r'}, {h: pc(sm.a0), c: 'r'}, {h: pc(sm.a1), c: 'r b'}]];
-  const todayRows = day.today.length ? day.today.map(x => [x.t, {h: x.p ? '100%' : (x.p === 0 ? '' : E(x.p)), c: 'c'}, x.r || '']) : [['', '', '']];
-  const fl = (a, hd) => tbl(hd, a.length ? a.map(r => [r.d || '', r.s || '', r.a || '', r.r || '']) : [['', '', '', '']], ['40%', '15%', '15%', '30%']);
-  const dn = (S.down || []).filter(x => x.d === date);
-  const sg = (k, t) => { const s = S.cfg.sign[k]; return '<td><div class="b">' + t + '</div><div style="height:24px">' + (s.img ? '<img class="sg" src="' + s.img + '">' : '') + '</div><div>NAME: ' + E(s.name) + '</div><div>POSITION: ' + E(s.pos) + '</div><div>DATE: ' + fd(date) + '</div></td>'; };
-  const p1 = '<div class="pg">' + hdHtml(date)
-   + '<div class="sh">MANHOURS AND HSE STATISTIC</div><div class="row"><div>'
-   + tbl(['TOTAL SAFETY MANHOURS', 'Prev', 'Today', 'Cumm'], [mh('PCSB', M.pcsb), mh('ZNESB Indirect', M.ind), mh('ZNESB Direct', M.dir), ['OVERALL PCSB', '', '', {h: nz(M.pcsb.cum), c: 'r b'}], ['OVERALL ZNESB', '', '', {h: nz(M.znesb.cum), c: 'r b'}]], ['46%'])
-   + tbl(['LAGGING INDICATOR', 'Prev', 'Today', 'Cumm'], lag.map(hr).concat([tot(lag)]))
-   + tbl(['PTW', 'Prev', 'Today', 'Cumm'], ptw.map(hr).concat([tot(ptw)]))
-   + '</div><div>' + '<table><tr><th>SAFETY HIGHLIGHT</th></tr><tr><td style="height:26px">' + E(day.safety || 'Safety talk : ') + '</td></tr></table>'
-   + tbl(['INDIRECT', 'Qty', 'DIRECT', 'Qty'], tr.length ? tr : [['', '', '', '']], ['34%', '10%', '46%', '10%'])
-   + tbl(['LEADING INDICATOR', 'Prev', 'Today', 'Cumm'], lead.map(hr).concat([tot(lead)]))
-   + '<table><tr><th>INCIDENT REPORT HIGHLIGHT</th></tr><tr><td style="height:22px">' + E(day.incident || 'NIL') + '</td></tr></table></div></div>'
-   + '<div class="sh">PROGRESS SUMMARY</div>' + tbl(['ACTIVITY', 'eRO NO', 'TERMINAL', 'STATUS / VAR', 'PLANNED PREV', 'PLANNED TODAY', 'ACTUAL PREV', 'ACTUAL TODAY'], prog, ['32%'])
-   + '<table><tr><td class="g b" style="width:12%">REMARKS</td><td>' + E(day.rem) + '</td></tr><tr><td class="g b">LEGEND</td><td><span class="dot" style="background:#2e9d57"></span> Completed / On track &nbsp; <span class="dot" style="background:#f2a900"></span> Delay (Medium Risk) &nbsp; <span class="dot" style="background:#d64545"></span> Delay (High Risk)</td></tr></table>'
-   + '<div class="sh">ACTIVITIES HIGHLIGHT</div><div class="row">' + tbl(['TODAY HIGHLIGHT', 'PROGRESS', 'REMARKS / NOTE'], todayRows, ['58%', '14%']) + tbl(['NEXT ACTIVITIES'], (day.next.length ? day.next : ['']).map(x => [x])) + '</div>'
-   + '<div class="sh">SITE TECHNICAL QUERY (STQ)</div>' + fl(day.stq, ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'])
-   + '<div class="sh">SITE INSTRUCTION (SI)</div>' + fl(day.si, ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'])
-   + '<div class="sh">OUTSTANDING MATERIAL</div>' + fl(day.mat, ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'])
-   + '<div class="sh">AREA OF CONCERN / HIGHLIGHT</div>' + fl(day.con, ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'])
-   + '<div class="sh">NON-PRODUCTIVE TIME / DOWNTIME DETAILS</div>' + tbl(['DATE', 'TIME', 'HRS', 'TYPE', 'REASON', 'REMARKS'], dn.length ? dn.map(x => [fd(x.d), x.time || '', {h: String(x.h || ''), c: 'c'}, x.type || '', x.reason || '', x.rem || '']) : [['', '', '', '', 'NIL', '']], ['11%', '14%', '6%', '16%'])
-   + '<div class="sh">ATTACHMENT</div><div>1. Progress photos' + ((day.photos || []).length ? '' : ' (n/a)') + ' &nbsp; 2. Progress S-Curve (page 2)</div>'
-   + '<table style="margin-top:4px"><tr>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr></table></div>';
-  const p2 = '<div class="pg">' + hdHtml(date) + '<div class="sh">PROGRESS S-CURVE</div>' + sCurveSvg(date) + ((day.photos || []).length ? '<div class="sh">PROGRESS PHOTOS</div><div class="ph">' + day.photos.map(p => '<img src="' + p + '">').join('') + '</div>' : '') + '</div>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>DPR ' + E(dprNo(date)) + ' ' + fd(date) + '</title><style>' + CSS_R + (pv ? 'body{background:#dfe4ea;padding:10px}.pg{margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.3)}' : '') + '</style></head><body>' + p1 + p2 + '</body></html>';
+  const todayL = (day.today || []).map((x, i) => '<div class="ln">' + (i + 1) + ') ' + E(x.t) + '</div>').join('');
+  const todayP = (day.today || []).map(x => '<div class="ln c">' + (x.p ? '100.00%' : (x.p === 0 ? '' : E(x.p))) + '</div>').join('');
+  const todayR = (day.today || []).map(x => '<div class="ln">' + E(x.r || '') + '</div>').join('');
+  const nextL = (day.next || []).map((x, i) => '<div class="ln">' + (i + 1) + ') ' + E(x) + '</div>').join('');
+  const eroLine = E(S.cfg.ero);
+  const stepL = prow.map((r, i) => '<div class="ln">' + (i + 1) + ') ' + E(r.s) + '</div>').join('');
+  const tot = prow.reduce((s, r) => s + N(r.t), 0);
+  const pcell = (f) => prow.map(r => '<div class="ln c">' + f(r) + '</div>').join('');
+  const dn = (S.down || []).filter(x => x.d <= date).sort((a, b) => (a.d + (a.time || '')) < (b.d + (b.time || '')) ? -1 : 1);
+  const dnRows = lines(dn, 26).map(x => x && x.d ? '<tr><td class="bc">' + fd(x.d) + '</td><td class="bc c">' + E(x.time || '') + '</td><td class="bc c">' + fz(x.h) + '</td><td class="bc c">' + E(x.type || '') + '</td><td class="s"></td><td class="bc">' + E(x.reason || '') + '</td><td class="s"></td><td class="bc">' + E(x.rem || '') + '</td></tr>' : '<tr><td class="bc">&nbsp;</td><td class="bc"></td><td class="bc"></td><td class="bc"></td><td class="s"></td><td class="bc"></td><td class="s"></td><td class="bc"></td></tr>').join('');
+  const sg = (k, t) => { const s = S.cfg.sign[k]; return '<th class="i" style="background:#fff;border-bottom:0">' + t + '</th>'; };
+  const sgI = k => '<td style="height:21mm;text-align:center;vertical-align:middle">' + (S.cfg.sign[k].img ? '<img class="sg" src="' + S.cfg.sign[k].img + '">' : '') + '</td>';
+  const sgT = (f) => ['prep', 'rev', 'ack'].map(k => '<td class="c">' + f(S.cfg.sign[k]) + '</td>').join('');
+  const hse = (title, ks, extraTot) => '<div class="bx"><table><tr><th colspan="4">' + title + '</th></tr>' + hhead + ks.map(hrow).join('') + htot(ks) + '</table></div>';
+  const ptwKeys = ptw.map(k => k);
+  const ptwRows = ptwKeys.map(k => { const a = hv(k); return '<tr><td>' + E(/hot/i.test(k) ? 'Hot Work' : /cold/i.test(k) ? 'Cold Work' : k) + '</td><td class="n blue">' + nz(a.cum - a.today) + '</td><td class="n blue">' + nz(a.today) + '</td><td class="n">' + nz(a.cum) + '</td></tr>'; }).join('');
+  const p1 = '<div class="pg"><div class="fr">' + hdHtml(date)
+   + '<div class="in"><div class="g3" style="margin-top:2mm"><div class="bar" style="grid-column:1/3">MANHOURS and HSE STATISTIC</div><div class="bar">SAFETY HIGHLIGHT</div>'
+   + '<div class="col">' + mhBox('PCSB', mhRow('PCSB Manhours', M.pcsb), M.pcsb.cum, 2, 'TOTAL SAFETY MANHOURS') + mhBox('ZNESB', mhRow('Indirect Manhours', M.ind) + mhRow('Direct Manhours', M.dir), M.znesb.cum, 4) + '</div>'
+   + '<div class="col"><div class="bx grow"><table><tr><th colspan="4">LAGGING INDICATOR</th></tr>' + hhead + lag.map(hrow).join('') + htot(lag) + '</table></div></div>'
+   + '<div class="bx" style="padding:1mm 1.6mm;white-space:pre-wrap">' + E(day.safety || 'Safety talk : ') + '</div>'
+   + '<div class="col"><div class="bx grow"><table><tr><th colspan="4">TRADE</th></tr><tr><th>INDIRECT</th><th class="pv" style="width:9%">Qty</th><th>DIRECT</th><th class="cm" style="width:9%">Qty</th></tr>' + trd + '</table></div></div>'
+   + '<div class="col"><div class="bx"><table><tr><th colspan="4">LEADING INDICATOR</th></tr>' + hhead + lead.map(hrow).join('') + htot(lead) + '</table></div><div class="bx"><table><tr><th colspan="4">PTW</th></tr>' + hhead + ptwRows + htot(ptw) + '</table></div></div>'
+   + '<div class="col"><div class="bar">INCIDENT REPORT HIGHLIGHT</div><div class="bx grow" style="padding:1mm 1.6mm;white-space:pre-wrap">' + E(day.incident || '') + '</div></div>'
+   + '</div></div>'
+   + '<div class="in"><div class="bar">PROGRESS SUMMARY</div><div class="g3" style="margin-top:1.6mm"><div class="bx" style="background:#d9d9d9"><div class="hb" style="border:0">ACTIVITY</div><div class="b c" style="padding:1.2mm 1mm">' + E(S.cfg.project) + '</div></div>'
+   + '<table class="bx" style="height:100%"><tr><th>eRO NO</th><th>TERMINAL</th><th>STATUS / VAR</th></tr><tr><td class="c" style="vertical-align:middle;font-size:8.5px">' + eroLine + '</td><td class="c" style="vertical-align:middle;font-size:8.5px">' + E(S.cfg.terminal) + '</td><td class="c b" style="vertical-align:middle;font-size:8.5px"><span class="dot" style="background:' + ic[0] + '"></span> ' + (sm.v * 100).toFixed(2) + '%</td></tr></table>'
+   + '<table class="bx" style="height:100%"><tr><th colspan="2">CUMM PLANNED (%)</th><th colspan="2">CUMM ACTUAL (%)</th></tr><tr><th class="pv">PREVIOUS</th><th class="td">TODAY</th><th class="pv">PREVIOUS</th><th class="td">TODAY</th></tr><tr><td class="c" style="vertical-align:middle;font-size:8.2px">' + pc(sm.p0) + '</td><td class="c" style="vertical-align:middle;font-size:8.2px">' + pc(sm.p1) + '</td><td class="c" style="vertical-align:middle;font-size:8.2px">' + pc(sm.a0) + '</td><td class="c b" style="vertical-align:middle;font-size:8.2px">' + pc(sm.a1) + '</td></tr></table></div>'
+   + '<div style="display:flex;justify-content:space-between;margin-top:1mm"><div class="b i" style="padding-left:2mm">REMARKS; <span style="font-weight:400;font-style:normal">' + E(day.rem) + '</span></div><div style="text-align:left;font-size:6.6px;line-height:1.55"><div class="b i">LEGEND;</div><div><span class="dot" style="background:#5fa88f"></span> &nbsp;Completed / On track</div><div><span class="dot" style="background:#ecc27a"></span> &nbsp;Delay (Medium Risk)</div><div><span class="dot" style="background:#e05a35"></span> &nbsp;Delay (High Risk)</div></div></div></div>'
+   + '<div class="in"><div class="bar">BLASTING and PAINTING SUMMARY</div><div class="g3" style="margin-top:1.6mm">'
+   + '<div class="bx" style="min-height:15mm"><div style="background:#87ceeb;text-align:center;font-weight:700;padding:.5mm 0">PAINTING SYSTEM<br>' + E(pt.sys || '') + '</div><div class="sub" style="white-space:pre-wrap">' + E(pt.coat || '') + '</div>' + stepL + '</div>'
+   + '<div class="bx" style="min-height:15mm"><div style="background:#f0d0ec;text-align:center;font-weight:700;padding:.5mm 0;border-bottom:1px solid #000">AREA (m²)</div><table><tr><th style="background:#f0d0ec">TOTAL</th><th style="background:#f0d0ec">COMPLETED</th><th style="background:#f0d0ec">OUTSTANDING</th></tr></table><div class="sub c" style="font-weight:400">' + E(pt.areaDesc || '') + '</div><table style="margin-top:0"><tr><td class="c">' + (prow.length ? prow.map(r => fz(r.t)).join('<br>') : '') + '</td><td class="c">' + (prow.length ? prow.map(r => fz(r.c)).join('<br>') : '') + '</td><td class="c">' + (prow.length ? prow.map(r => fz(Math.max(0, N(r.t) - N(r.c)))).join('<br>') : '') + '</td></tr></table></div>'
+   + '<div class="bx" style="min-height:15mm"><div style="background:#f5c6a8;text-align:center;font-weight:700;padding:.5mm 0">REMARKS / NOTE</div><div class="sub" style="white-space:pre-wrap;background:#d9d9d9">' + E(pt.coat || '') + '</div><div class="ln w" style="white-space:pre-wrap">' + E(pt.note || '') + '</div></div>'
+   + '</div></div>'
+   + '<div class="in"><div class="bar">ACTIVITIES HIGHLIGHT</div><div class="g3" style="margin-top:1.6mm">'
+   + '<div class="bx" style="min-height:25mm;position:relative"><div style="background:#87ceeb;text-align:center;font-weight:700;padding:.5mm 0">TODAY HIGHLIGHT</div><div class="sub">' + eroLine + '</div>' + todayL + '<div class="b" style="position:absolute;left:1.5mm;bottom:5mm">REMARKS;</div></div>'
+   + '<div class="bx" style="display:grid;grid-template-columns:38% 62%;min-height:25mm"><div><div style="background:#f0d0ec;text-align:center;font-weight:700;padding:.5mm 0">PROGRESS</div><div class="sub">&nbsp;</div>' + todayP + '</div><div style="border-left:1px solid #000"><div style="background:#f0d0ec;text-align:center;font-weight:700;padding:.5mm 0">REMARKS / NOTE</div><div class="sub">&nbsp;</div>' + todayR + '</div></div>'
+   + '<div class="bx" style="min-height:25mm"><div style="background:#f5c6a8;text-align:center;font-weight:700;padding:.5mm 0">NEXT ACTIVITIES</div><div class="sub">' + eroLine + '</div>' + nextL + '</div></div></div>'
+   + '<div class="in">' + secHtml('SITE TECHNICAL QUERY (STQ)', day.stq || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 2)
+   + secHtml('SITE INSTRUCTION (SI)', day.si || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 2)
+   + secHtml('OUTSTANDING MATERIAL', day.mat || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 2) + '</div></div></div>';
+  const p2 = '<div class="pg"><div class="fr">' + hdHtml(date)
+   + '<div class="in">' + secHtml('EQUIPMENT', eq, ['DESCRIPTION', 'QTY', 'STATUS', 'REMARKS'], ['d', 'q', 's', 'r'], 5)
+   + secHtml('AREA OF CONCERN / HIGHLIGHT', day.con || [], ['DESCRIPTION', 'STATUS', 'ACTION BY', 'REMARKS'], ['d', 's', 'a', 'r'], 5)
+   + '<div class="bar">NON-PRODUCTIVE TIME / DOWNTIME DETAILS</div><table class="sec" style="margin-top:1.6mm"><colgroup><col style="width:8%"><col style="width:8.5%"><col style="width:8%"><col style="width:9.5%"><col style="width:3.4mm"><col style="width:42%"><col style="width:3.4mm"><col></colgroup><tr><th>DATE</th><th>TIME</th><th>DOWNTIME</th><th>TYPE</th><th class="s"></th><th>REASON</th><th class="s"></th><th>REMARKS</th></tr>' + dnRows.replace(/<tr><td class="bc">&nbsp;<\/td>(.*?)<\/tr>$/, function(m){ return m.replace('<tr>', '<tr class="last">'); }) + '</table>'
+   + '<div style="margin-top:2mm;font-size:6.8px">ATTACHMENT:<div style="padding-left:3mm">1) PROGRESS PHOTO (IF AVAILABLE)</div><div style="padding-left:3mm">2) S-CURVE</div></div></div>'
+   + '<table class="sig" style="width:auto;left:auto;right:3.4mm;width:62%"><tr><td class="lb" style="width:16%"></td>' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</tr><tr><td class="lb"></td>' + sgI('prep') + sgI('rev') + sgI('ack') + '</tr><tr><td class="lb">NAME</td>' + sgT(s => E(s.name)) + '</tr><tr><td class="lb">POSITION</td>' + sgT(s => E(s.pos)) + '</tr><tr><td class="lb">DATE</td>' + sgT(() => fd(date)) + '</tr></table>'
+   + '</div></div>';
+  const p3 = '<div class="pg"><div class="fr">' + hdHtml(date) + '<div class="in"><div class="bar">PROGRESS S-CURVE</div><div style="margin-top:1.6mm">' + sCurveSvg(date) + '</div>' + ((day.photos || []).length ? '<div class="bar">PROGRESS PHOTOS</div><div class="ph">' + day.photos.map(p => '<img src="' + p + '">').join('') + '</div>' : '') + '</div></div></div>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>DPR ' + E(dprNo(date)) + ' ' + fd(date) + '</title><style>' + CSS_R + (pv ? 'body{background:#dfe4ea;padding:10px}.pg{margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.3)}' : '') + '</style></head><body>' + p1 + p2 + p3 + '</body></html>';
 }
 function sCurveSvg(date){
-  const pts = curve(date), W = 740, Hh = 420, L = 44, R = 20, T = 20, B = 60; if(!pts.length) return '<div class="mut">Set the S-curve start/end dates in Setup.</div>';
+  const pts = curve(date), W = 740, Hh = 400, L = 44, R = 20, T = 14, B = 58; if(!pts.length) return '<div class="mut">Set the S-curve start/end dates in Setup.</div>';
   const n = pts.length, x = i => L + (W - L - R) * i / Math.max(1, n - 1), y = v => T + (Hh - T - B) * (1 - v);
   const path = k => { let d = '', on = false; pts.forEach((p, i) => { if(p[k] == null) return; d += (on ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1); on = true; }); return d; };
-  let g = ''; for(let v = 0; v <= 1.0001; v += .1) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#ddd"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" font-size="9" text-anchor="end">' + Math.round(v * 100) + '%</text>';
-  let xl = ''; pts.forEach((p, i) => { if(i % 3 === 0 || i === n - 1) xl += '<text transform="translate(' + x(i) + ' ' + (Hh - B + 10) + ') rotate(60)" font-size="8">' + fd(p.d) + '</text>'; });
-  const ri = pts.findIndex(p => p.d === date), lab = ri < 0 ? '' : '<circle cx="' + x(ri) + '" cy="' + y(pts[ri].t) + '" r="3" fill="#2a55b5"/><text x="' + (x(ri) - 6) + '" y="' + (y(pts[ri].t) - 7) + '" font-size="10" font-weight="700" text-anchor="end" fill="#2a55b5">' + pc(pts[ri].t) + '</text><circle cx="' + x(ri) + '" cy="' + y(pts[ri].a) + '" r="3" fill="#d96a1a"/><text x="' + (x(ri) + 6) + '" y="' + (y(pts[ri].a) + 14) + '" font-size="10" font-weight="700" fill="#d96a1a">' + pc(pts[ri].a) + '</text>';
-  return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #444;background:#fff">' + g + xl + '<path d="' + path('t') + '" fill="none" stroke="#2a55b5" stroke-width="2"/><path d="' + path('a') + '" fill="none" stroke="#d96a1a" stroke-width="2"/>' + lab + '<g font-size="10"><rect x="' + (L + 10) + '" y="' + (T + 6) + '" width="14" height="3" fill="#2a55b5"/><text x="' + (L + 28) + '" y="' + (T + 11) + '">TARGET</text><rect x="' + (L + 90) + '" y="' + (T + 6) + '" width="14" height="3" fill="#d96a1a"/><text x="' + (L + 108) + '" y="' + (T + 11) + '">ACTUAL</text></g></svg>';
+  const mk = (k, col) => pts.map((p, i) => p[k] == null ? '' : '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p[k]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('');
+  let g = ''; for(let v = 0; v <= 1.0001; v += .1) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e3e3e3"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" font-size="8" text-anchor="end" fill="#444">' + (v * 100).toFixed(2) + '%</text>';
+  let xl = ''; pts.forEach((p, i) => { if(i % 7 === 0 || i === n - 1) xl += '<text transform="translate(' + (x(i) + 3) + ' ' + (Hh - B + 8) + ') rotate(90)" font-size="7.5" fill="#444">' + fd(p.d) + '</text>'; });
+  const ri = pts.findIndex(p => p.d === date), lab = ri < 0 ? '' : '<rect x="' + (x(ri) + 4) + '" y="' + (y(pts[ri].a) - 22) + '" width="86" height="14" fill="#fff" stroke="#e08a4a"/><text x="' + (x(ri) + 8) + '" y="' + (y(pts[ri].a) - 12) + '" font-size="8" fill="#e0662a">' + fd(date) + ', ' + pc(pts[ri].a) + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #000;background:#fff;font-family:Verdana,Tahoma,Arial,sans-serif">' + g + xl + '<path d="' + path('t') + '" fill="none" stroke="#1f5a82" stroke-width="1.6"/>' + mk('t', '#1f5a82') + '<path d="' + path('a') + '" fill="none" stroke="#ed7d31" stroke-width="1.6"/>' + mk('a', '#ed7d31') + lab
+   + '<g font-size="8"><line x1="' + (W - 118) + '" x2="' + (W - 98) + '" y1="' + (Hh - 70) + '" y2="' + (Hh - 70) + '" stroke="#1f5a82" stroke-width="1.6"/><text x="' + (W - 94) + '" y="' + (Hh - 67) + '">TARGET</text><line x1="' + (W - 118) + '" x2="' + (W - 98) + '" y1="' + (Hh - 58) + '" y2="' + (Hh - 58) + '" stroke="#ed7d31" stroke-width="1.6"/><text x="' + (W - 94) + '" y="' + (Hh - 55) + '">ACTUAL</text></g></svg>';
 }
 function printDoc(date){
   let f = document.getElementById('dprPrintF'); if(f) f.remove();
@@ -11040,7 +11104,8 @@ function rowsEd(arr, key, cols){   // editable list of {d,s,a,r}
   return '<table class="tbl"><tr>' + cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th></th></tr>' + arr.map((r, i) => '<tr>' + cols.map(c => '<td>' + inp('data-l="' + key + '" data-i="' + i + '" data-f="' + c[0] + '"', r[c[0]] ?? '', 'style="width:100%"') + '</td>').join('') + '<td><button class="btn" data-del="' + key + '|' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" data-add="' + key + '">+ Add</button></div>';
 }
 function dailyHtml(date){
-  const day = S.days[date]; if(!day) return '<div class="note">No report for this date yet. Pick a date above and press “Create”.</div>';
+  const day = S.days[date]; if(day){ if(!day.eq) day.eq = []; if(!day.prow) day.prow = []; if(!day.paint) day.paint = {sys: '', coat: '', areaDesc: '', note: ''}; }
+  if(!day) return '<div class="note">No report for this date yet. Pick a date above and press “Create”.</div>';
   const sm = summary(date), ic = varIcon(sm.v), roleSet = pre => (S.roles[pre] || []).filter(r => UI.allRoles || N(day.pax[pre + '|' + r]) > 0 || agg(date, d => N((d.pax || {})[pre + '|' + r])).cum > 0);
   const paxBox = pre => '<div class="box" style="flex:1;min-width:230px"><div class="note"><b>' + PREF[pre] + '</b> — pax today: <b>' + paxSum(day, pre) + '</b></div><div style="padding:0 12px 10px">' + roleSet(pre).map(r => '<div style="display:flex;justify-content:space-between;gap:8px;margin:2px 0"><span>' + E(r) + '</span>' + inp('type="number" min="0" data-pax="' + E(pre + '|' + r) + '"', day.pax[pre + '|' + r] ?? '', 'style="width:64px"') + '</div>').join('') + '</div></div>';
   const hse = '<div class="box"><div class="note"><b>HSE / PTW counts today</b> (cumulative is calculated)</div><div style="padding:0 12px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px">' + S.hseKeys.map(k => '<div style="display:flex;justify-content:space-between;gap:8px"><span>' + E(k) + '</span>' + inp('type="number" min="0" data-hse="' + E(k) + '"', (day.hse || {})[k] ?? '', 'style="width:64px"') + '</div>').join('') + '</div></div>';
@@ -11054,6 +11119,8 @@ function dailyHtml(date){
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Today highlight</b> (progress shows 100% in the report)</div><div style="padding:0 12px"><table class="tbl"><tr><th>Activity</th><th>Remarks</th><th></th></tr>' + tdl + '</table><div class="row-btns"><button class="btn" data-add="today">+ Add</button></div></div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Next activities</b> — one per line</div><div style="padding:0 12px 12px"><textarea data-txt="next" rows="4" style="width:100%">' + E(day.next.join('\n')) + '</textarea></div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Remarks / Safety / Incident</b></div><div style="padding:0 12px 12px"><div class="field"><label>Progress remarks</label><textarea data-txt="rem" rows="2">' + E(day.rem) + '</textarea></div><div class="field"><label>Safety highlight (e.g. Safety talk : …)</label><textarea data-txt="safety" rows="2">' + E(day.safety) + '</textarea></div><div class="field"><label>Incident report highlight</label><textarea data-txt="incident" rows="2">' + E(day.incident) + '</textarea></div></div></div>'
+   + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Blasting &amp; Painting summary</b> (page 1 of the report)</div><div style="padding:0 12px 12px"><div class="field"><label>Painting system (e.g. M1-E @ 101A (Alternative))</label>' + inp('data-pt="sys"', day.paint.sys, 'style="width:100%"') + '</div><div class="field"><label>Coating system (shown under Painting System and Remarks / Note)</label><textarea data-pt="coat" rows="2">' + E(day.paint.coat) + '</textarea></div><div class="field"><label>Area description (e.g. Finger Slugcatcher SC-5115 Train B)</label>' + inp('data-pt="areaDesc"', day.paint.areaDesc, 'style="width:100%"') + '</div>' + rowsEd(day.prow, 'prow', [['s', 'Painting step'], ['t', 'Total area (m²)'], ['c', 'Completed (m²)']]) + '<div class="field"><label>Remarks / Note</label><textarea data-pt="note" rows="2">' + E(day.paint.note) + '</textarea></div></div></div>'
+   + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Equipment</b> (page 2)</div><div style="padding:0 12px;overflow:auto">' + rowsEd(day.eq, 'eq', [['d', 'Description'], ['q', 'Qty'], ['s', 'Status'], ['r', 'Remarks']]) + '</div></div>'
    + [['stq', 'Site Technical Query (STQ)'], ['si', 'Site Instruction (SI)'], ['mat', 'Outstanding Material'], ['con', 'Area of Concern / Highlight']].map(x => '<div class="box" style="margin-bottom:12px"><div class="note"><b>' + x[1] + '</b></div><div style="padding:0 12px;overflow:auto">' + rowsEd(day[x[0]], x[0], [['d', 'Description'], ['s', 'Status'], ['a', 'Action by'], ['r', 'Remarks']]) + '</div></div>').join('')
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Downtime (this date)</b></div><div style="padding:0 12px;overflow:auto"><table class="tbl"><tr><th>Time</th><th>Hrs</th><th>Type</th><th>Reason</th><th>Remarks</th><th></th></tr>' + S.down.map((x, i) => x.d !== date ? '' : '<tr>' + ['time', 'h'].map(f => '<td>' + inp('data-dn="' + i + '" data-f="' + f + '"', x[f] ?? '', 'style="width:' + (f === 'h' ? 50 : 110) + 'px"') + '</td>').join('') + '<td><select data-dn="' + i + '" data-f="type">' + DT_TYPES.map(t => '<option' + (x.type === t ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></td>' + ['reason', 'rem'].map(f => '<td>' + inp('data-dn="' + i + '" data-f="' + f + '"', x[f] || '', 'style="width:100%"') + '</td>').join('') + '<td><button class="btn" data-deldn="' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" id="dprAddDn">+ Add downtime</button></div></div></div>'
    + '<div class="box"><div class="note"><b>Photos</b> (optional, printed on page 2) <input type="file" accept="image/*" multiple id="dprPhoto"> ' + (day.photos || []).map((p, i) => '<span style="display:inline-block;margin:4px"><img src="' + p + '" style="height:46px"><button class="btn" data-delph="' + i + '">✕</button></span>').join('') + '</div></div>';
@@ -11061,7 +11128,7 @@ function dailyHtml(date){
 function setupHtml(){
   const c = S.cfg, f = (k, l, t) => '<div class="field"><label>' + l + '</label>' + inp('data-cfg="' + k + '"', c[k] ?? '', t ? 'type="' + t + '"' : '') + '</div>';
   const sg = k => ['name', 'pos'].map(f2 => '<div class="field"><label>' + k.toUpperCase() + ' ' + f2 + '</label>' + inp('data-sg="' + k + '|' + f2 + '"', c.sign[k][f2]) + '</div>').join('') + '<div class="field"><label>' + k.toUpperCase() + ' signature / stamp image</label><input type="file" accept="image/*" data-sgimg="' + k + '"> ' + (c.sign[k].img ? '<img src="' + c.sign[k].img + '" style="height:32px"> <button class="btn" data-sgclr="' + k + '">remove</button>' : '') + '</div>';
-  return '<div class="box" style="margin-bottom:12px"><div class="note"><b>Report header & project</b></div><div style="padding:0 12px 6px">' + f('t1', 'Title 1') + f('t2', 'Title 2 (work scope)') + f('t3', 'Title 3') + f('contract', 'Contract No.') + f('project', 'Activity name (progress summary)') + f('ero', 'eRO No.') + f('terminal', 'Terminal') + f('hrsI', 'Indirect hrs / day', 'number') + f('hrsD', 'Direct hrs / day', 'number') + f('scStart', 'S-curve start', 'date') + f('scEnd', 'S-curve end', 'date') + f('amber', 'Amber threshold (var > this = amber)', 'number')
+  return '<div class="box" style="margin-bottom:12px"><div class="note"><b>Report header & project</b></div><div style="padding:0 12px 6px">' + f('t1', 'Title 1') + f('t2', 'Title 2 (work scope)') + f('t3', 'Title 3') + f('form', 'Form No. (top right)') + f('contract', 'Contract No.') + f('project', 'Activity name (progress summary)') + f('ero', 'eRO No.') + f('terminal', 'Terminal') + f('hrsI', 'Indirect hrs / day', 'number') + f('hrsD', 'Direct hrs / day', 'number') + f('scStart', 'S-curve start', 'date') + f('scEnd', 'S-curve end', 'date') + f('amber', 'Amber threshold (var > this = amber)', 'number')
    + '<div class="field"><label>Logo 1 (left)</label><input type="file" accept="image/*" data-logo="logo1"></div><div class="field"><label>Logo 2 (right)</label><input type="file" accept="image/*" data-logo="logo2"></div></div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Sign-off</b></div><div style="padding:0 12px 6px">' + sg('prep') + sg('rev') + sg('ack') + '</div></div>'
    + '<div class="box" style="margin-bottom:12px"><div class="note"><b>Activities (budgeted man-hours)</b> — total <b>' + totMh() + '</b> · edit the planned dates, then rebuild the plan curve</div><div style="padding:0 12px;overflow:auto"><table class="tbl"><tr><th>ID</th><th>Activity</th><th>Start</th><th>Finish</th><th>Man-hrs</th><th></th></tr>' + S.acts.map((a, i) => '<tr><td>' + inp('data-ac="' + i + '" data-f="id"', a.id, 'style="width:110px"') + '</td><td>' + inp('data-ac="' + i + '" data-f="name"', a.name, 'style="width:100%"') + '</td><td>' + inp('data-ac="' + i + '" data-f="s"', String(a.s).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="f"', String(a.f).slice(0, 10), 'type="date"') + '</td><td>' + inp('data-ac="' + i + '" data-f="m"', a.m, 'type="number" style="width:64px"') + '</td><td><button class="btn" data-delac="' + i + '">✕</button></td></tr>').join('') + '</table><div class="row-btns"><button class="btn" id="dprAddAc">+ Add activity</button><button class="btn" id="dprPlan">Rebuild planned curve from dates (replaces ' + Object.keys(S.plan).length + ' plan points)</button></div></div></div>'
@@ -11099,15 +11166,16 @@ function wire(el){
   on('[data-tab]', 'click', n => { UI.tab = n.dataset.tab; render(); });
   on('#dprDate', 'change', n => { UI.date = n.value; render(); });
   on('#dprCreate', 'click', () => { const v = el.querySelector('#dprNew').value; if(!v) return toast('Pick a date first'); if(!S.days[v]) S.days[v] = emptyDay(); UI.date = v; UI.tab = 'daily'; save(true); render(); });
-  on('#dprCopy,[data-dpract="copy"]', 'click', () => { const p = day(); if(!p) return; let n = addD(UI.date, 1); while(S.days[n]) n = addD(n, 1); const d = emptyDay(); d.w = p.w.slice(); d.pax = clone(p.pax); S.days[n] = d; UI.date = n; save(true); render(); toast('Created ' + fd(n) + ' — manpower copied, progress empty'); });
+  on('#dprCopy,[data-dpract="copy"]', 'click', () => { const p = day(); if(!p) return; let n = addD(UI.date, 1); while(S.days[n]) n = addD(n, 1); const d = emptyDay(); d.w = p.w.slice(); d.pax = clone(p.pax); d.eq = clone(p.eq || []); d.prow = clone(p.prow || []); d.paint = clone(p.paint || d.paint); S.days[n] = d; UI.date = n; save(true); render(); toast('Created ' + fd(n) + ' — manpower copied, progress empty'); });
   on('[data-pax]', 'input', n => { const v = n.value === '' ? 0 : N(n.value); if(v) day().pax[n.dataset.pax] = v; else delete day().pax[n.dataset.pax]; upd(); });
   on('[data-hse]', 'input', n => { const v = n.value === '' ? 0 : N(n.value); if(v) day().hse[n.dataset.hse] = v; else delete day().hse[n.dataset.hse]; upd(); });
+  on('[data-pt]', 'input', n => { day().paint[n.dataset.pt] = n.value; upd(); });
   on('[data-prog]', 'change', n => { const v = Math.max(0, Math.min(100, N(n.value))) / 100; if(v) day().prog[n.dataset.prog] = v; else delete day().prog[n.dataset.prog]; save(); refresh(); });
   on('[data-w]', 'change', n => { day().w[+n.dataset.w] = n.value; upd(); });
   on('[data-no]', 'change', n => { day().no = n.value.trim(); save(); refresh(); });
   on('[data-txt]', 'input', n => { const k = n.dataset.txt; day()[k] = k === 'next' ? n.value.split('\n').map(s => s.trim()).filter(Boolean) : n.value; upd(); });
   on('[data-l]', 'input', n => { const a = day()[n.dataset.l], i = +n.dataset.i; a[i][n.dataset.f] = n.value; if(n.dataset.l === 'today') a[i].p = 1; upd(); });
-  on('[data-add]', 'click', n => { const k = n.dataset.add; day()[k].push(k === 'today' ? {t: '', p: 1} : {d: '', s: '', a: '', r: ''}); save(); refresh(); });
+  on('[data-add]', 'click', n => { const k = n.dataset.add; day()[k].push(k === 'today' ? {t: '', p: 1} : k === 'prow' ? {s: '', t: '', c: ''} : k === 'eq' ? {d: '', q: '', s: '', r: ''} : {d: '', s: '', a: '', r: ''}); save(); refresh(); });
   on('[data-del]', 'click', n => { const [k, i] = n.dataset.del.split('|'); day()[k].splice(+i, 1); save(); refresh(); });
   on('[data-dn]', 'input', n => { const x = S.down[+n.dataset.dn]; x[n.dataset.f] = n.dataset.f === 'h' ? N(n.value) : n.value; upd(); });
   on('[data-dn]', 'change', n => { if(n.tagName === 'SELECT'){ S.down[+n.dataset.dn].type = n.value; upd(); } });
