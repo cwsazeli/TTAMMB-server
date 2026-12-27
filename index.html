@@ -11116,9 +11116,31 @@ async function reopenDpr(){
 }
 let FLUSH = null;
 if(!window.__dprFlush){ window.__dprFlush = 1; ['pagehide', 'beforeunload'].forEach(ev => window.addEventListener(ev, () => { if(FLUSH){ const f = FLUSH; FLUSH = null; clearTimeout(saveT); f(); } })); document.addEventListener('visibilitychange', () => { if(document.hidden && FLUSH){ const f = FLUSH; FLUSH = null; clearTimeout(saveT); f(); } }); }
+/* photos are kept in IndexedDB (big), everything else in localStorage (5 MB for the whole site) */
+const PH = {ready: false, sig: '', busy: false};
+const savedLbl = () => { const st = document.getElementById('dprSaved'); if(st) st.textContent = '✓ saved on this device ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); };
+const phMap = () => { const m = {}; R.order.forEach(pid => { const P = R.projects[pid]; if(!P) return; Object.keys(P.days || {}).forEach(d => { const ph = P.days[d].photos; if(ph && ph.length) m[pid + '|' + d] = ph; }); }); return m; };
+const phSig = m => Object.keys(m).sort().map(k => k + ':' + m[k].length + ':' + m[k].reduce((a, x) => a + String(x).length, 0)).join(',');
+const stripPh = () => JSON.stringify(R, (k, v) => k === 'photos' && Array.isArray(v) ? [] : v);
+const idbOpen = () => new Promise((res, rej) => { if(!window.indexedDB) return rej(new Error('no IndexedDB')); const q = indexedDB.open('ttammhub_dpr_photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const idbGetPh = () => idbOpen().then(db => new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get('photos'); r.onsuccess = () => res(r.result || {}); r.onerror = () => rej(r.error); }));
+const idbPutPh = m => idbOpen().then(db => new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(m, 'photos'); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
+function phFlush(lsOk){
+  const m = phMap(), sg = phSig(m);
+  idbPutPh(m).then(() => { if(phSig(phMap()) !== sg) return phFlush(lsOk); PH.sig = sg; try{ localStorage.setItem(KEY, stripPh()); savedLbl(); }catch(e){ if(!lsOk) toast('⚠ Could not save (device storage full). Export a backup and clear space.', 8000); } })
+    .catch(() => { if(!lsOk) toast('⚠ Could not save (device storage full). Remove some photos or export a backup.', 8000); });
+}
+function phInit(){
+  if(window.__dprPhInit) return; window.__dprPhInit = 1; if(!S) S = load();
+  idbGetPh().then(m => { let n = 0; Object.keys(m).forEach(k => { const i = k.indexOf('|'), P = R.projects[k.slice(0, i)], d = k.slice(i + 1); if(P && P.days && P.days[d] && !(P.days[d].photos || []).length){ P.days[d].photos = m[k]; n++; } });
+    PH.ready = true; PH.sig = phSig(m); if(phSig(phMap()) !== PH.sig) save(true); if(n){ const el = document.getElementById('dpr'); if(el && el.offsetParent) render(); } }).catch(() => {});
+}
 function save(now){
   clearTimeout(saveT);
-  const go = () => { S.updatedAt = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(R)); const st = document.getElementById('dprSaved'); if(st) st.textContent = '✓ saved on this device ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); }catch(e){ toast('⚠ Could not save (device storage full). Remove some photos or export a backup.', 8000); } };
+  const go = () => { S.updatedAt = new Date().toISOString(); let ok = false, full = false;
+    try{ let json; if(PH.ready){ const sg = phSig(phMap()); if(sg === PH.sig) json = stripPh(); else { json = JSON.stringify(R); full = true; } } else json = JSON.stringify(R);
+      localStorage.setItem(KEY, json); ok = true; savedLbl(); }catch(e){}
+    if(PH.ready && (full || !ok)) phFlush(ok); else if(!ok) toast('⚠ Could not save (device storage full). Remove some photos or export a backup.', 8000); };
   if(now){ FLUSH = null; go(); } else { FLUSH = go; saveT = setTimeout(() => { FLUSH = null; go(); }, 350); }
   clearTimeout(SYNC_T); SYNC_T = setTimeout(serverSave, now ? 800 : 4000);
 }
@@ -11311,7 +11333,7 @@ const dcard = (t, sub, body, acts, flush) => '<div class="sx-box"><div class="sx
 const dfield = (l, ctl, full) => '<div class="sx-field' + (full ? ' full' : '') + '"><label>' + l + '</label>' + ctl + '</div>';
 let UNDO = null; try{ const u = JSON.parse(localStorage.getItem('ttammhub_dpr_undo') || 'null'); if(u && u.s) UNDO = u; }catch(e){}
 function keepUndo(){ try{ UNDO = {pid: R.active, at: Date.now(), s: JSON.parse(JSON.stringify(S))}; }catch(e){ UNDO = null; } undoPersist(); }
-function undoPersist(){ try{ if(UNDO) localStorage.setItem('ttammhub_dpr_undo', JSON.stringify(UNDO)); else localStorage.removeItem('ttammhub_dpr_undo'); }catch(e){} }
+function undoPersist(){ try{ if(UNDO) localStorage.setItem('ttammhub_dpr_undo', JSON.stringify(UNDO, (k, v) => k === 'photos' && Array.isArray(v) ? [] : v)); else localStorage.removeItem('ttammhub_dpr_undo'); }catch(e){} }
 const undoOk = () => !!(UNDO && UNDO.s && UNDO.pid === R.active);
 function dprHead(date){
   const day = S.days[date], sm = summary(date), ic = varIcon(sm.v);
@@ -11645,7 +11667,7 @@ function render(){
   wire(el);
 }
 const keepScroll = fn => { const p = document.getElementById('p-dpr'), y = p ? p.scrollTop : 0; fn(); if(p) p.scrollTop = y; };
-function readImg(file, max, cb){ const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', .82)); }; im.src = r.result; }; r.readAsDataURL(file); }
+function readImg(file, max, cb){ const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); if(max === 1000){ x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } cb(c.toDataURL(max === 1000 ? 'image/jpeg' : (file.type === 'image/png' ? 'image/png' : 'image/jpeg'), max === 1000 ? .72 : .82)); }; im.src = r.result; }; r.readAsDataURL(file); }
 function wire(el){
   if(!window.__dprMenuClose){ window.__dprMenuClose = 1; document.addEventListener('click', () => document.querySelectorAll('#dpr .zb-menu.open').forEach(x => x.classList.remove('open'))); }
   const day = () => S.days[UI.date], on = (s, ev, fn) => el.querySelectorAll(s).forEach(n => n['on' + ev] = e => fn(n, e));
@@ -11686,8 +11708,8 @@ function wire(el){
   on('#dprAllRoles', 'change', n => { UI.allRoles = n.checked; refresh(); });
   on('#dprOpen', 'change', n => { UI.onlyOpen = n.checked; refresh(); });
   on('#dprAddRole', 'click', async () => { const t = (await zbPrompt('Group: P = PCSB, I = ZNESB indirect, D = ZNESB direct', 'D') || '').toLowerCase(); if(!'pid'.includes(t) || !t) return; const nm = (await zbPrompt('Role name') || '').trim(); if(!nm) return; if(!S.roles[t].includes(nm)) S.roles[t].push(nm); UI.allRoles = true; save(); refresh(); });
-  on('#dprPhoto', 'change', n => { [...n.files].forEach(f => readImg(f, 1000, u => { day().photos.push(u); save(true); refresh(); })); });
-  on('[data-delph]', 'click', n => { day().photos.splice(+n.dataset.delph, 1); save(); refresh(); });
+  on('#dprPhoto', 'change', n => { [...n.files].forEach(f => readImg(f, 1000, u => { const dd = day(); (dd.photos = dd.photos || []).push(u); save(true); refresh(); })); });
+  on('[data-delph]', 'click', n => { (day().photos || []).splice(+n.dataset.delph, 1); save(); refresh(); });
   on('#dprPrint', 'click', () => printDoc(UI.date));
   /* setup */
   on('[data-cfg]', 'input', n => { const k = n.dataset.cfg; S.cfg[k] = n.type === 'number' ? N(n.value) : n.value; upd(); });
@@ -11701,7 +11723,7 @@ function wire(el){
   on('#dprPlan', 'click', async () => { if(await zbConfirm('Replace the planned curve using the activity dates and man-hours (even spread per day)? The hard-coded plan from the Excel will be overwritten.')){ S.plan = buildPlan(); save(true); refresh(); toast('Planned curve rebuilt'); } });
   const exportJson = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'})); a.download = 'DPR_backup_' + todayISO() + '.json'; a.click(); };
   on('#dprExp', 'click', exportJson);
-  on('#dprHUndo', 'click', async () => { if(!undoOk()) return; if(!await zbConfirm('Put back the DPR data as it was before the last import / reset?')) return; const u = UNDO.s; UNDO = {pid: UNDO.pid, at: Date.now(), s: null}; undoPersist(); setS(u); save(true); render(); toast('↩ Restored'); });
+  on('#dprHUndo', 'click', async () => { if(!undoOk()) return; if(!await zbConfirm('Put back the DPR data as it was before the last import / reset?')) return; const u = UNDO.s; Object.keys(u.days || {}).forEach(d => { const c = S.days[d]; if(c && c.photos && c.photos.length && !((u.days[d].photos || []).length)) u.days[d].photos = c.photos; }); UNDO = {pid: UNDO.pid, at: Date.now(), s: null}; undoPersist(); setS(u); save(true); render(); toast('↩ Restored'); });
   on('#dprHImp', 'click', () => el.querySelector('#dprImpH').click());
   on('#dprHExp', 'click', () => el.querySelector('#dprHExp') && exportJson());
   on('#dprHMore', 'click', (n, e) => { e.stopPropagation(); const m = n.parentElement, o = m.classList.contains('open'); document.querySelectorAll('.zb-menu.open').forEach(x => x.classList.remove('open')); if(!o) m.classList.add('open'); });
@@ -11733,7 +11755,7 @@ function wire(el){
         save(true); render(); toast(ch === 'merge' ? '✓ Merged ' + ds.length + ' report(s) by date' + (fl.length > 1 ? ' from ' + (fl.length - bad) + ' files' : '') : '✓ DPR imported'); }catch(e){ toast('Not a valid DPR backup file'); } }); });
   on('#dprReset,[data-dpract="reset"]', 'click', async () => { if(await zbConfirm('Discard all DPR data on this device and go back to the template data?')){ keepUndo(); setS(clone(SEED)); save(true); render(); } });
 }
-window.renderDpr = function(){ try{ render(); if(Date.now() - LOAD_AT > 60000) setTimeout(serverLoad, 150); else pill(); }catch(e){ console.error(e); const el = document.getElementById('dpr'); if(el) el.innerHTML = '<div class="note">DPR error: ' + E(e.message) + '</div>'; } };
+window.renderDpr = function(){ try{ phInit(); render(); if(Date.now() - LOAD_AT > 60000) setTimeout(serverLoad, 150); else pill(); }catch(e){ console.error(e); const el = document.getElementById('dpr'); if(el) el.innerHTML = '<div class="note">DPR error: ' + E(e.message) + '</div>'; } };
 window.dprDebug = {get S(){ return S || (S = load()); }, summary: d => { if(!S) S = load(); return summary(d); }, html: d => { if(!S) S = load(); return reportHtml(d, true); }};
 })();
 
