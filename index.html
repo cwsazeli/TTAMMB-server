@@ -2629,7 +2629,7 @@ function plcHead(){
     <div class="zb-bar"><span class="sync-pill${url ? ' ok' : ''}" title="${url ? 'Saved to the shared Google Sheet, tab WOP_plc' : 'Not connected — kept on this device only'}">${url ? '☁ Sheets · synced' : '⌂ This device only'}</span>
       ${OPS ? '<button class="zb-btn primary" data-pa="imp" title="Import a PSR (the company Purchase/Service Requisition form, Excel or PDF) — it opens as a new PSR for you to check and save">📥 Import</button>' : ''}
       <div class="zb-menu"><button class="zb-btn" data-pmenu="1"${R.length ? '' : ' disabled'}>⤓ Export ▾</button><div class="zb-panel"><button data-pa="xlsx">📊 Export to Excel</button><button data-pa="copy">📋 Copy summary</button></div></div>
-      ${OPS ? '<button class="zb-btn" disabled title="Nothing to undo — import is not available yet">↩ Undo import</button><button class="zb-btn" data-pa="cfg">⚙ Settings</button>' : ''}<button class="zb-btn" data-pa="help">❓ Help</button>
+      ${OPS ? '<button class="zb-btn" disabled title="Nothing to undo — import is not available yet">↩ Undo</button><button class="zb-btn" data-pa="cfg">⚙ Settings</button>' : ''}<button class="zb-btn" data-pa="help">❓ Help</button>
       <div class="zb-menu right"><button class="zb-btn" data-pmenu="1">··· More ▾</button><div class="zb-panel"><button data-pa="reload">↻ Reload from Google Sheets</button><button data-pa="xlsx">📊 Export to Excel</button>${OPS ? `<button data-pa="restore"${plcTrash() ? '' : ' disabled'}>↩ Restore last deleted${plcTrash() ? ' (' + plcTrash().recs.length + ')' : ''}</button><button data-pa="delAll" class="danger"${R.length ? '' : ' disabled'}>🗑 Delete all packages</button>` : ''}</div></div></div>
     <div class="tb-meta"><span>📦 Records <b>${R.length}</b></span>${last && last.updatedAt ? `<span>🕐 Updated <b>${esc(dt(last.updatedAt))}</b>${last.updatedBy ? ' · by <b>' + esc(last.updatedBy) + '</b>' : ''}</span>` : '<span>No records yet</span>'}<span>🗂 Storage <b>${url ? 'Google Sheets · WOP_plc' : 'this device only'}</b></span><span title="PE · CC · Matco · Procurement · PM · Director — who signs each step is set in Code.gs (SIGNERS)">✍ Each step is signed with the <b>company e-mail</b> of its role</span></div></div>
   ${PLC.help ? `<div class="pl-help"><b>How a package moves</b><br>
@@ -7429,7 +7429,7 @@ function mdHead(R){
     <div class="zb-bar"><span class="sync-pill${url ? ' ok' : ''}">${url ? '☁ Sheets · synced' : '⌂ This device only'}</span>
       ${MD_CAN() ? '<button class="zb-btn primary" id="mdImp">📥 Import</button><input type="file" id="mdFile" accept=".xlsx,.xlsm,.xls" style="display:none">' : ''}
       <div class="zb-menu"><button class="zb-btn" data-mdm="1"${R.length ? '' : ' disabled'}>⤓ Export ▾</button><div class="zb-panel"><button id="mdExp">📊 Export to Excel</button><button id="mdCopy">📋 Copy summary</button></div></div>
-      ${MD_CAN() ? '<button class="zb-btn" id="mdUndo"' + (mdUndoGet() ? '' : ' disabled title="Nothing to undo"') + '>↩ Undo import</button>' : ''}${OPS ? '<button class="zb-btn" id="mdSet">⚙ Settings</button>' : ''}
+      ${MD_CAN() ? '<button class="zb-btn" id="mdUndo"' + (mdUndoGet() ? '' : ' disabled title="Nothing to undo"') + '>↩ Undo</button>' : ''}${OPS ? '<button class="zb-btn" id="mdSet">⚙ Settings</button>' : ''}
       <button class="zb-btn" id="mdHelp">❓ Help</button>
       ${OPS ? '<div class="zb-menu right"><button class="zb-btn" data-mdm="1">··· More ▾</button><div class="zb-panel"><button id="mdClear" class="danger">🗑 Clear all data</button></div></div>' : ''}</div>
     <div class="tb-meta">${R.length ? `<span>📦 Records <b>${R.length}</b></span>` : ''}${r0.importedAt ? `<span>🕐 Updated <b>${esc(dt(r0.importedAt))}</b></span><span>📥 Last import <b>${esc(r0.fileName || '')}</b>${r0.importedBy ? ' · by <b>' + esc(r0.importedBy) + '</b>' : ''}</span>` : '<span>No import yet</span>'}</div></div>
@@ -10987,6 +10987,7 @@ function load(){
   else if(j && j.v === 1 && j.days) R = {v: 2, active: 'p1', order: ['p1'], projects: {p1: j}};
   else R = {v: 2, active: 'p1', order: ['p1'], projects: {p1: clone(SEED)}};
   if(!R.projects[R.active]) R.active = R.order[0];
+  if(!R.tomb) R.tomb = {};
   return R.projects[R.active];
 }
 const setS = o => { S = o; R.projects[R.active] = o; };
@@ -11000,7 +11001,8 @@ const SY = (() => { try{ const j = JSON.parse(localStorage.getItem(SYK) || 'null
 const syPersist = () => { try{ localStorage.setItem(SYK, JSON.stringify(SY)); }catch(e){} };
 const stripD = d => { const c = JSON.parse(JSON.stringify(d)); delete c.photos; return c; };
 const metaOf = P => { const m = {}; Object.keys(P).forEach(k => { if(k !== 'days' && k !== 'updatedAt') m[k] = P[k]; }); return m; };
-const keyMap = () => { const m = {root: JSON.stringify({order: R.order})}; if(typeof UNDO !== 'undefined' && UNDO && R.projects[UNDO.pid]) m[UNDO.pid + '|undo'] = JSON.stringify({pid: UNDO.pid, at: UNDO.at, s: (() => { const c = JSON.parse(JSON.stringify(UNDO.s)); if(!c) return null; Object.keys(c.days || {}).forEach(d => { delete c.days[d].photos; }); return c; })()}); R.order.forEach(pid => { const P = R.projects[pid]; if(!P) return; m[pid + '|meta'] = JSON.stringify(metaOf(P)); Object.keys(P.days).forEach(d => { m[pid + '|day:' + d] = JSON.stringify(stripD(P.days[d])); }); }); return m; };
+const keyMap = () => { const m = {root: JSON.stringify({order: R.order})}; if(typeof UNDO !== 'undefined' && UNDO && R.projects[UNDO.pid]) m[UNDO.pid + '|undo'] = JSON.stringify({pid: UNDO.pid, at: UNDO.at, s: (() => { const c = JSON.parse(JSON.stringify(UNDO.s)); if(!c) return null; Object.keys(c.days || {}).forEach(d => { delete c.days[d].photos; }); return c; })()}); R.order.forEach(pid => { const P = R.projects[pid]; if(!P) return; m[pid + '|meta'] = JSON.stringify(metaOf(P)); Object.keys(P.days).forEach(d => { m[pid + '|day:' + d] = JSON.stringify(stripD(P.days[d])); }); }); if(R.tomb) Object.keys(R.tomb).forEach(k => { if(m[k] !== undefined) delete R.tomb[k]; else m[k] = TOMB; }); return m; };
+const TOMB = '{"__del":1}';
 const PILL = {local: ['💾 Local only', ''], connecting: ['☁ Connecting…', 'warn'], ok: ['☁ Sheets · synced', 'ok'], saving: ['☁ Saving…', 'warn'], err: ['⚠ Sync failed', 'err'], old: ['⚠ Server not updated', 'err'], nopw: ['⚠ Not synced — log in', 'warn']};
 function pill(){ const e = document.querySelector('#dpr .sync-pill'); if(!e) return; const q = PILL[NETS.st] || PILL.local; e.textContent = q[0]; e.className = 'sync-pill ' + q[1] + ' zb-r-pill'; e.title = NETS.st === 'old' ? 'Deploy the new Code.gs on the Sheet (DPR projects).' : NETS.msg || ''; }
 let SYNC_T = 0, LOAD_AT = 0, SYNC_BUSY = false;
@@ -11021,13 +11023,15 @@ async function serverLoad(){
   try{
     const j = await H.gs(H.url(), 'hub', {action: 'dprList'});
     const by = {}; (j.rows || []).forEach(r => { const o = by[r.k] = by[r.k] || {parts: [], at: 0}; o.parts[+r.p || 0] = r.d; o.at = Math.max(o.at, +r.at || 0); });
-    let changed = false; const local = keyMap();
+    let changed = false; const local = keyMap(), DEL = [];
     Object.keys(by).forEach(k => {
       const str = by[k].parts.join(''); let obj; try{ obj = JSON.parse(str); }catch(e){ return; }
       const ls = local[k] !== undefined ? local[k] : null;
+      if(obj && obj.__del){ const keep = ls != null && ls !== TOMB && (SY.last[k] === undefined || ls !== SY.last[k]); SY.last[k] = str; SY.at[k] = by[k].at; if(ls != null && ls !== TOMB && !keep) DEL.push(k); return; }
       if(ls === str){ SY.last[k] = str; SY.at[k] = by[k].at; return; }
       const dirty = ls != null && SY.last[k] !== undefined && ls !== SY.last[k];
       if(dirty){
+        if(ls === TOMB){ SY.at[k] = by[k].at; return; }
         if((SY.at[k] || 0) >= by[k].at) return;
         const ix2 = k.indexOf('|'), rest2 = ix2 > 0 ? k.slice(ix2 + 1) : '';
         if(ix2 > 0 && rest2.indexOf('day:') === 0){
@@ -11050,8 +11054,10 @@ async function serverLoad(){
         else if(rest === 'meta') Object.keys(obj).forEach(x => { P[x] = obj[x]; });
         else if(rest.indexOf('day:') === 0){ const d = rest.slice(4), ph = (P.days[d] || {}).photos; P.days[d] = obj; P.days[d].photos = ph || []; }
       } else return;
-      SY.last[k] = str; SY.at[k] = by[k].at; changed = true;
+      if(R.tomb) delete R.tomb[k]; SY.last[k] = str; SY.at[k] = by[k].at; changed = true;
     });
+    DEL.forEach(k => { const ix = k.indexOf('|'), pid = k.slice(0, ix), rest = k.slice(ix + 1), P = R.projects[pid]; if(!P) return; if(rest === 'meta'){ delete R.projects[pid]; R.order = R.order.filter(x => x !== pid); } else if(rest.indexOf('day:') === 0) delete P.days[rest.slice(4)]; changed = true; });
+    if(!R.order.length){ R.projects.p1 = stubProject(); R.order.push('p1'); }
     if(!R.projects[R.active]) R.active = R.order[0]; S = R.projects[R.active];
     syPersist(); if(changed){ persistLocal(); if(!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) render(); }
     SYNC_BUSY = false; await serverSave(); return;
@@ -11316,7 +11322,7 @@ const dfield = (l, ctl, full) => '<div class="sx-field' + (full ? ' full' : '') 
 let UNDO = null; try{ const u = JSON.parse(localStorage.getItem('ttammhub_dpr_undo') || 'null'); if(u && u.s) UNDO = u; }catch(e){}
 function keepUndo(){ try{ UNDO = {pid: R.active, at: Date.now(), s: JSON.parse(JSON.stringify(S))}; }catch(e){ UNDO = null; } undoPersist(); }
 function undoPersist(){ try{ if(UNDO) localStorage.setItem('ttammhub_dpr_undo', JSON.stringify(UNDO, (k, v) => k === 'photos' && Array.isArray(v) ? [] : v)); else localStorage.removeItem('ttammhub_dpr_undo'); }catch(e){} }
-const undoOk = () => !!(UNDO && UNDO.s && UNDO.pid === R.active);
+const undoOk = () => !!(UNDO && UNDO.s && (UNDO.pid === R.active || (UNDO.gone && !R.projects[UNDO.pid])));
 function dprHead(date){
   const day = S.days[date], sm = summary(date), ic = varIcon(sm.v);
   return '<div id="dprHead" class="sx-strip"><span class="k">DPR # ' + E(dprNo(date)) + '</span><span class="sx-faint">' + fdl(date) + ' (' + dow(date) + ')</span><span class="sep"></span><span>Planned <b>' + pc(sm.p1) + '</b></span><span>Actual <b>' + pc(sm.a1) + '</b></span><span>Var <b style="color:' + ic[0] + '">' + (sm.v * 100).toFixed(2) + '%</b> ' + ic[1] + '</span><span class="grow"></span><label class="sx-faint">No. override ' + inp('data-no="1"', day.no || '', 'style="width:64px" placeholder="' + dprNo(date) + '"') + '</label></div>';
@@ -11414,7 +11420,7 @@ function projCards(){
     + '<div class="dpr-pcs">' + ids.map(id => {
     const P = R.projects[id], s = projStats(id), ic = s.n ? varIcon(s.sm.v) : ['#8a97a6', ''];
     return '<button class="dpr-pc' + (id === R.active ? ' on' : '') + '" data-proj="' + id + '" type="button"><b>' + E(projName(P)) + '</b><small>' + E(P.cfg.ero ? 'eRO ' + P.cfg.ero : '') + (s.n ? ' · DPR #' + E(s.no) + ' · ' + fd(s.last) : ' · no report yet') + '</small>'
-      + (s.n ? '<span class="dpr-bar"><i style="width:' + Math.min(100, s.sm.p1 * 100).toFixed(1) + '%;background:var(--text-faint)"></i><i style="width:' + Math.min(100, s.sm.a1 * 100).toFixed(1) + '%;background:' + ic[0] + '"></i></span><small>Actual <b>' + pc(s.sm.a1) + '</b> · Planned ' + pc(s.sm.p1) + ' · <span style="color:' + ic[0] + '">' + (s.sm.v * 100).toFixed(2) + '%</span></small>' : '') + '<span class="dpr-mv" role="button" tabindex="0" data-pmove="' + id + '" title="Move this project to the other tab" style="position:absolute;top:6px;right:8px;font-size:10.5px;color:var(--text-faint);cursor:pointer">⇄ ' + (UI.pk === 'fab' ? 'Site' : 'Fabrication') + '</span></button>';
+      + (s.n ? '<span class="dpr-bar"><i style="width:' + Math.min(100, s.sm.p1 * 100).toFixed(1) + '%;background:var(--text-faint)"></i><i style="width:' + Math.min(100, s.sm.a1 * 100).toFixed(1) + '%;background:' + ic[0] + '"></i></span><small>Actual <b>' + pc(s.sm.a1) + '</b> · Planned ' + pc(s.sm.p1) + ' · <span style="color:' + ic[0] + '">' + (s.sm.v * 100).toFixed(2) + '%</span></small>' : '') + '<span class="dpr-mv" role="button" tabindex="0" data-pmove="' + id + '" title="Move this project to the other tab" style="display:block;margin-top:6px;text-align:right;font-size:10.5px;color:var(--text-faint);cursor:pointer">⇄ ' + (UI.pk === 'fab' ? 'Site' : 'Fabrication') + '</span></button>';
   }).join('') + '<button class="dpr-pc add" id="dprNewProj" type="button">＋ New ' + (UI.pk === 'fab' ? 'fabrication' : 'site') + ' project</button>' + (ids.length ? '' : '<div class="note" style="grid-column:1/-1">No ' + (UI.pk === 'fab' ? 'fabrication' : 'site') + ' project yet.</div>') + '</div>';
 }
 function tableRows(list, withActions){
@@ -11453,19 +11459,19 @@ function regRows(){
   return dayList().map(dayRow).reverse().filter(r => (F === 'All' || r.st === F) && (M === 'all' || regMon(r.d) === M) && (!Q || (r.no + ' ' + fd(r.d) + ' ' + dow(r.d) + ' ' + r.st).toLowerCase().indexOf(Q) >= 0));
 }
 function regBoxInner(){
-  const rows = regRows(), shut = UI.regShut || (UI.regShut = {}), mons = []; rows.forEach(r => { if(mons.indexOf(regMon(r.d)) < 0) mons.push(regMon(r.d)); });
+  const rows = regRows(), nsel = Object.keys(UI.sel || {}).filter(d => (UI.sel || {})[d] && S.days[d]).length, shut = UI.regShut || (UI.regShut = {}), mons = []; rows.forEach(r => { if(mons.indexOf(regMon(r.d)) < 0) mons.push(regMon(r.d)); });
   let body = '';
   mons.forEach(m => {
     const g = rows.filter(r => regMon(r.d) === m), cl = shut[m];
-    body += '<tr class="g" data-rt="' + m + '" title="Click to ' + (cl ? 'show' : 'hide') + ' the reports of ' + monLbl(m) + '"><td colspan="10"><span class="tg">' + (cl ? '▸' : '▾') + '</span> 📅 ' + monLbl(m) + ' <span class="sx-faint">· ' + g.length + ' DPR(s) · avg actual ' + pc(g.reduce((s, r) => s + r.sm.a1, 0) / g.length) + '</span></td></tr>';
+    body += '<tr class="g" data-rt="' + m + '" title="Click to ' + (cl ? 'show' : 'hide') + ' the reports of ' + monLbl(m) + '"><td colspan="11"><span class="tg">' + (cl ? '▸' : '▾') + '</span> 📅 ' + monLbl(m) + ' <span class="sx-faint">· ' + g.length + ' DPR(s) · avg actual ' + pc(g.reduce((s, r) => s + r.sm.a1, 0) / g.length) + '</span></td></tr>';
     if(!cl) g.forEach(r => { const sg = sigOf(r.d), sgt = (sg.prep ? 'P ' + E(sg.prep.by.split(' ')[0]) : '') + (sg.rev ? ' · R ' + E(sg.rev.by.split(' ')[0]) : '');
-      body += '<tr' + (r.d === UI.date ? ' class="cur"' : '') + '><td class="nw"><b class="mono">#' + E(r.no) + '</b> <span class="dpr-st dpr-st-' + r.st + '">' + (r.st === 'Reviewed' ? '🔒 ' : '') + r.st + '</span>' + (r.d === UI.date ? ' <span class="sx-open">● Open</span>' : '') + '</td>'
+      body += '<tr' + (r.d === UI.date ? ' class="cur"' : '') + '><td class="nw" style="width:26px">' + (r.st === 'Reviewed' ? '<span title="Reviewed — locked">🔒</span>' : '<input type="checkbox" data-rsel="' + r.d + '"' + ((UI.sel || {})[r.d] ? ' checked' : '') + '>') + '</td><td class="nw"><b class="mono">#' + E(r.no) + '</b> <span class="dpr-st dpr-st-' + r.st + '">' + (r.st === 'Reviewed' ? '🔒 ' : '') + r.st + '</span>' + (r.d === UI.date ? ' <span class="sx-open">● Open</span>' : '') + '</td>'
        + '<td class="nw mono">' + fd(r.d) + ' <span class="sx-faint">' + dow(r.d) + '</span></td><td class="n mono">' + pc(r.sm.p1) + '</td><td class="n mono"><b>' + pc(r.sm.a1) + '</b></td><td class="n mono" style="color:' + r.ic[0] + '">' + (r.sm.v * 100).toFixed(2) + '%</td><td class="n mono">' + r.pax + '</td><td class="n mono">' + nz(r.mh) + '</td><td class="n mono">' + (r.dt ? r.dt.toFixed(2) : '–') + '</td><td class="nw sx-faint" style="font-size:12px">' + (sgt || '–') + '</td>'
-       + '<td class="nw r"><div class="sx-racts"><button class="btn sm" data-ro="' + r.d + '" type="button">Open</button><button class="btn sm" data-rp="' + r.d + '" type="button" title="Preview / print">🖨</button><button class="btn sm" data-rn="' + r.d + '" type="button" title="New DPR on the next day: same weather and manpower, no progress">⧉ Next</button></div></td></tr>'; });
+       + '<td class="nw r"><div class="sx-racts"><button class="btn sm" data-ro="' + r.d + '" type="button">Open</button><button class="btn sm" data-rp="' + r.d + '" type="button" title="Preview / print">🖨</button><button class="btn sm" data-rn="' + r.d + '" type="button" title="New DPR on the next day: same weather and manpower, no progress">⧉ Next</button>' + (r.st === 'Reviewed' ? '' : '<button class="btn sm" data-rdel="' + r.d + '" type="button" title="Delete this report" style="color:var(--hold,#d64545)">🗑</button>') + '</div></td></tr>'; });
   });
-  if(!rows.length) body = '<tr><td colspan="10" class="sx-faint" style="padding:18px">No reports match these filters.</td></tr>';
-  return '<div class="sx-boxh"><div><h3>All reports by month</h3><p>' + rows.length + ' DPR(s) · ' + E(projName(S)) + '</p></div><div class="sx-acts"><button class="btn sm" data-rall="shut" type="button">▸ Collapse all</button><button class="btn sm" data-rall="open" type="button">▾ Expand all</button></div></div>'
-   + '<div class="sx-tw"><table class="sx-grid"><thead><tr><th>DPR no. · status</th><th>Date</th><th class="n">Planned</th><th class="n">Actual</th><th class="n">Var</th><th class="n">Pax</th><th class="n">Man-hrs</th><th class="n">Downtime h</th><th>Sign-off</th><th class="r">Actions</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+  if(!rows.length) body = '<tr><td colspan="11" class="sx-faint" style="padding:18px">No reports match these filters.</td></tr>';
+  return '<div class="sx-boxh"><div><h3>All reports by month</h3><p>' + rows.length + ' DPR(s) · ' + E(projName(S)) + '</p></div><div class="sx-acts"><button class="btn sm" data-rsa="1" type="button" title="Tick every unlocked report in this list">☑ Select all</button><button class="btn sm" data-rsa="0" type="button"' + (nsel ? '' : ' disabled') + '>Clear</button><button class="btn sm" data-rdelsel="1" type="button" style="color:var(--hold,#d64545)"' + (nsel ? '' : ' disabled') + '>🗑 Delete selected (' + nsel + ')</button><button class="btn sm" data-rall="shut" type="button">▸ Collapse all</button><button class="btn sm" data-rall="open" type="button">▾ Expand all</button></div></div>'
+   + '<div class="sx-tw"><table class="sx-grid"><thead><tr><th></th><th>DPR no. · status</th><th>Date</th><th class="n">Planned</th><th class="n">Actual</th><th class="n">Var</th><th class="n">Pax</th><th class="n">Man-hrs</th><th class="n">Downtime h</th><th>Sign-off</th><th class="r">Actions</th></tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 function regList(){
   const F = UI.regF || 'All', M = UI.regM || 'all', all = dayList().map(dayRow), cnt = s => all.filter(r => r.st === s).length;
@@ -11491,11 +11497,39 @@ function coverHtml(){
    + '</div></div></div><div class="sx-box"><div class="sx-boxh"><h3>Sign-off</h3><p>Who prepares, reviews and acknowledges — shown in the report and checked on sign</p></div><div class="sx-boxb"><div class="sx-form c3">' + sg('prep', 'PREPARED BY') + sg('rev', 'REVIEWED BY') + sg('ack', 'ACKNOWLEDGED BY') + '</div></div></div></div>'
    + '<div class="sx-col"><div class="sx-box"><div class="sx-boxh"><h3>Logos</h3></div><div class="sx-boxb"><div class="sx-form">' + logo('logo1', 'Logo 1 (left)') + logo('logo2', 'Logo 2 (right)') + '</div></div></div>'
    + '<div class="sx-box"><div class="sx-boxh"><h3>Plan &amp; thresholds</h3></div><div class="sx-boxb"><div class="sx-form">' + f('scStart', 'S-curve start', {t: 'date'}) + f('scEnd', 'S-curve end', {t: 'date'}) + f('hrsI', 'Indirect hrs / day', {t: 'number'}) + f('hrsD', 'Direct hrs / day', {t: 'number'}) + f('amber', 'Amber threshold (var &gt; this)', {t: 'number', full: 1}) + '</div></div></div>'
-   + '<div class="sx-box"><div class="sx-boxh"><h3>Project</h3></div><div class="sx-boxb"><div style="font-weight:600;margin-bottom:8px">' + E(projName(S)) + '</div><button class="btn" id="dprArchive" type="button">' + (S.cfg.archived ? '↩ Un-archive project' : '🗄 Archive project') + '</button><div class="sx-faint" style="margin-top:8px;font-size:12px">Archived projects are hidden from the list; nothing is deleted.</div></div></div></div></div>';
+   + '<div class="sx-box"><div class="sx-boxh"><h3>Project</h3></div><div class="sx-boxb"><div style="font-weight:600;margin-bottom:8px">' + E(projName(S)) + '</div><button class="btn" id="dprArchive" type="button">' + (S.cfg.archived ? '↩ Un-archive project' : '🗄 Archive project') + '</button> <button class="btn" id="dprDelProj" type="button" style="color:var(--hold,#d64545)">🗑 Delete project</button><div class="sx-faint" style="margin-top:8px;font-size:12px">Archived projects are only hidden. Delete removes the project and all its reports (↩ Undo right after).</div></div></div></div></div>';
 }
 function dayBar(){
   const L = dayList(), opts = L.slice().reverse().map(d => '<option value="' + d + '"' + (d === UI.date ? ' selected' : '') + '>#' + dprNo(d) + ' · ' + fd(d) + ' ' + dow(d) + (statusOf(d) === 'Draft' ? '' : ' · ' + (statusOf(d) === 'Reviewed' ? '✔ Reviewed' : '◐ Prepared')) + '</option>').join('');
-  return '<div class="dpr-day no-print"><select id="dprDate">' + opts + '</select><input type="date" id="dprNew"><button class="btn" id="dprCreate" type="button">Create / open</button><button class="btn" id="dprCopy" type="button" title="New day from the date above: same weather and manpower, no progress">Copy to next day</button>' + dayFlow() + '</div>';
+  return '<div class="dpr-day no-print"><select id="dprDate">' + opts + '</select><input type="date" id="dprNew"><button class="btn" id="dprCreate" type="button">Create / open</button><button class="btn" id="dprCopy" type="button" title="New day from the date above: same weather and manpower, no progress">Copy to next day</button><button class="btn" id="dprDelDay" type="button" title="Delete the report shown above" style="color:var(--hold,#d64545)">🗑 Delete</button>' + dayFlow() + '</div>';
+}
+async function delDays(dates){
+  dates = (dates || []).filter(d => S.days[d]); if(!dates.length) return;
+  const lk = dates.filter(isLocked), ok = dates.filter(d => !isLocked(d));
+  if(!ok.length){ toast('🔒 Reviewed reports are locked. Re-open them first, then delete.', 6000); return; }
+  const lst = ok.slice().sort().reverse(), shown = lst.slice(0, 8).map(d => '#' + E(dprNo(d)) + ' · ' + fd(d)).join('<br>') + (lst.length > 8 ? '<br>… +' + (lst.length - 8) + ' more' : '');
+  const c = await zbChoice('Delete ' + ok.length + ' report' + (ok.length > 1 ? 's' : '') + '?', '<b>' + E(projName(S)) + '</b><br>' + shown + (lk.length ? '<br><br>🔒 ' + lk.length + ' Reviewed report(s) will be skipped.' : '') + '<br><br>Their photos and downtime lines go too. You can bring them back with <b>↩ Undo</b> right after.', [
+    {label: '🗑 Delete ' + ok.length + ' report' + (ok.length > 1 ? 's' : ''), sub: 'Also removed from the Google Sheet on the next sync.', value: 'del', tone: 'danger'},
+    {label: 'Cancel', value: null}]);
+  if(c !== 'del') return;
+  keepUndo(); if(!R.tomb) R.tomb = {};
+  ok.forEach(d => { delete S.days[d]; R.tomb[R.active + '|day:' + d] = 1; });
+  S.down = (S.down || []).filter(x => ok.indexOf(x.d) < 0);
+  (UI.sel = UI.sel || {}); ok.forEach(d => { delete UI.sel[d]; });
+  if(ok.indexOf(UI.date) >= 0){ const L = dayList(); UI.date = L[L.length - 1] || ''; }
+  S.updatedAt = new Date().toISOString(); save(true); render(); toast('🗑 ' + ok.length + ' report(s) deleted — ↩ Undo is at the top.', 7000);
+}
+async function delProject(){
+  if(R.order.length < 2){ toast('Keep at least one project.'); return; }
+  const nm = projName(S), L = dayList();
+  if(L.some(isLocked)){ toast('🔒 This project has Reviewed reports. Re-open or delete them first.', 7000); return; }
+  const t = String(await zbPrompt('Delete the whole project “' + nm + '” with its ' + L.length + ' report(s)? Type the project name to confirm.', '') || '').trim();
+  if(!t) return; if(t.toLowerCase() !== nm.toLowerCase()){ toast('Name does not match — nothing deleted.'); return; }
+  keepUndo(); UNDO.gone = true; undoPersist(); if(!R.tomb) R.tomb = {};
+  const pid = R.active; R.tomb[pid + '|meta'] = 1; L.forEach(d => { R.tomb[pid + '|day:' + d] = 1; });
+  delete R.projects[pid]; R.order = R.order.filter(x => x !== pid);
+  R.active = R.order.filter(x => !R.projects[x].cfg.archived)[0] || R.order[0]; S = R.projects[R.active]; UI.date = ''; UI.tab = 'dash'; UI.pk = kindOf(S);
+  save(true); render(); toast('🗑 Project deleted — ↩ Undo is at the top.', 7000);
 }
 async function newProject(){
   const nm = String(await zbPrompt('Name of the new project (e.g. OSC Blasting & Painting Campaign)', '') || '').trim(); if(!nm) return;
@@ -11507,7 +11541,7 @@ function switchProject(pid){ if(!R.projects[pid]) return; R.active = pid; S = R.
 
 /* ---------- import straight from the DPR Excel workbook(s) (General Update / Details PMS / Activities / DPR P1) ---------- */
 const xlN = v => { if(typeof v === 'number') return v; const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
-const xlS = v => String(v == null ? '' : v).replace(/\u00a0/g, ' ').trim();
+const xlS = v => v instanceof Date ? xlD(v) : String(v == null ? '' : v).replace(/\u00a0/g, ' ').trim();
 const xlD = v => { if(!(v instanceof Date) || isNaN(v)) return ''; const d = new Date(v.getTime() + 30 * 60000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const xlDT = v => { if(!(v instanceof Date) || isNaN(v)) return ''; const d = new Date(v.getTime() + 30000); return xlD(v) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const xlKey = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -11568,11 +11602,13 @@ function xlParse(X, wb, fname){
   const gather = (a, b) => { const o = []; for(let i = a + 1; i < b && i < P1.length; i++){ const t = xlS(P1[i][18]); if(t) o.push(t); } return o.join('\n'); };
   if(sh >= 0) rd.safety = gather(sh, ih > sh ? ih : sh + 22); if(ih >= 0) rd.incident = gather(ih, ps > ih ? ps : ih + 22);
   if(/^Safety talk\s*:?$/i.test(rd.safety)) rd.safety = '';
-  const SEC = [['stq', /^SITE TECHNICAL QUERY/i], ['si', /^SITE INSTRUCTION/i], ['mat', /^OUTSTANDING MATERIAL/i], ['con', /^AREA OF CONCERN/i], ['dn', /^NON-PRODUCTIVE TIME/i]], hi2 = SEC.map(x => find(x[1]));
-  SEC.forEach(([k], j) => { if(k === 'dn' || hi2[j] < 0) return; const end = hi2.filter(x => x > hi2[j]).sort((a, b) => a - b)[0] || P1.length;
-    for(let i = hi2[j] + 3; i < end; i++){ const r = P1[i], d = xlS(r[2]); if(!d && !xlS(r[11]) && !xlS(r[14]) && !xlS(r[18])) continue; const o = {d, s: xlS(r[11])}; if(k === 'mat') o.q = xlS(r[14]); else o.a = xlS(r[14]); o.r = xlS(r[18]); rd[k].push(o); } });
+  const SEC = [['stq', /^SITE TECHNICAL QUERY/i], ['si', /^SITE INSTRUCTION/i], ['mat', /^OUTSTANDING MATERIAL/i], ['con', /^AREA OF CONCERN/i], ['dn', /^NON-PRODUCTIVE/i]], hi2 = SEC.map(x => find(x[1]));
+  const stopAt = from => { for(let i = from; i < P1.length; i++){ const r = P1[i]; for(let c = 2; c < r.length && c < 26; c++) if(/^(NON-PRODUCTIVE|ATTACHMENT|PREPARED BY|REVIEWED BY|ACKNOWLEDGED BY)/i.test(xlS(r[c]))) return i; } return P1.length; };
+  const JUNK = /^(DESCRIPTION|STATUS|ACTION BY|REMARKS|DATE|TIME|QTY|REVIEWED BY|ACKNOWLEDGED BY|PREPARED BY|PROJECT ENGINEER|PCSB REPRESENTATIVE|NAME|POSITION|SIGNATURE)\b/i;
+  SEC.forEach(([k], j) => { if(k === 'dn' || hi2[j] < 0) return; const end = Math.min(hi2.filter(x => x > hi2[j]).sort((a, b) => a - b)[0] || P1.length, stopAt(hi2[j] + 1));
+    for(let i = hi2[j] + 3; i < end; i++){ const r = P1[i], d = xlS(r[2]); if(!d && !xlS(r[11]) && !xlS(r[14]) && !xlS(r[18])) continue; if(JUNK.test(d) || JUNK.test(xlS(r[11])) || JUNK.test(xlS(r[18]))) continue; const o = {d, s: xlS(r[11])}; if(k === 'mat') o.q = xlS(r[14]); else o.a = xlS(r[14]); o.r = xlS(r[18]); rd[k].push(o); } });
   const pd = [];
-  if(hi2[4] >= 0) for(let i = hi2[4] + 3; i < P1.length && !/^ATTACHMENT/i.test(xlS(P1[i][2])); i++){ const r = P1[i], d = xlD(r[2]); if(!d || d > rep) continue; pd.push({d, time: xlS(r[4]), h: xlN(r[6]), type: xlS(r[8]), reason: xlS(r[11]), rem: xlS(r[22])}); }
+  if(hi2[4] >= 0) for(let i = hi2[4] + 3, e4 = stopAt(hi2[4] + 1); i < e4; i++){ const r = P1[i], d = xlD(r[2]); if(!d || d > rep) continue; pd.push({d, time: xlS(r[4]), h: xlN(r[6]), type: xlS(r[8]), reason: xlS(r[11]), rem: xlS(r[22])}); }
   out.down = pd.concat(gd.filter(g => !pd.some(p => p.d === g.d && p.type === g.type)));
   const pr = P1.findIndex(r => xlS(r[12]) === 'PREPARED BY');
   if(pr >= 0){ const ni = P1.findIndex((r, i) => i > pr && xlS(r[8]) === 'NAME'), pi = P1.findIndex((r, i) => i > pr && xlS(r[8]) === 'POSITION');
@@ -11636,7 +11672,7 @@ function render(){
    + '<div class="zb-bar no-print"><span class="sync-pill ' + (PILL[NETS.st] || PILL.local)[1] + ' zb-r-pill">' + (PILL[NETS.st] || PILL.local)[0] + '</span>'
    + '<button class="zb-btn primary zb-r-import" id="dprHImp" type="button" title="Import a DPR backup (.json) into this project">📥 Import</button>'
    + '<button class="zb-btn zb-r-export" id="dprHExp" type="button" title="Download a backup of this project (.json)">⬇ Export</button>'
-   + '<button class="zb-btn zb-r-undo" id="dprHUndo" type="button" title="Put back the data as it was before the last import / reset"' + (undoOk() ? '' : ' disabled') + '>↩ Undo import</button>'
+   + '<button class="zb-btn zb-r-undo" id="dprHUndo" type="button" title="Put back the data as it was before the last import / delete / reset"' + (undoOk() ? '' : ' disabled') + '>↩ Undo</button>'
    + '<div class="zb-menu right zb-r-more"><button class="zb-btn" id="dprHMore" type="button">⋯ More ▾</button><div class="zb-panel"><button type="button" class="danger" data-dpract="reset">🗑 Reset this project to template</button></div></div>'
    + '<button class="zb-btn zb-r-help" id="dprHHelp" type="button">❓ Help</button>'
    + '<button class="zb-btn zb-r-settings" id="dprHSet" type="button">⚙ Settings</button>'
@@ -11669,7 +11705,11 @@ function wire(el){
   on('[data-regm]', 'click', n => { UI.regM = n.dataset.regm; render(); });
   on('#dprRegQ', 'input', n => { UI.regQ = n.value; const b = el.querySelector('#dprRegBox'); if(b) b.innerHTML = regBoxInner(); });
   const rb = el.querySelector('#dprRegBox');
-  if(rb) rb.onclick = e => { const t = e.target.closest('[data-ro],[data-rp],[data-rn],[data-rt],[data-rall]'); if(!t) return;
+  if(rb) rb.onclick = e => { const t = e.target.closest('[data-ro],[data-rp],[data-rn],[data-rt],[data-rall],[data-rsel],[data-rsa],[data-rdel],[data-rdelsel]'); if(!t) return;
+    if(t.dataset.rsel !== undefined){ (UI.sel = UI.sel || {})[t.dataset.rsel] = t.checked; rb.innerHTML = regBoxInner(); return; }
+    if(t.dataset.rsa !== undefined){ UI.sel = {}; if(t.dataset.rsa === '1') regRows().forEach(r => { if(r.st !== 'Reviewed') UI.sel[r.d] = true; }); rb.innerHTML = regBoxInner(); return; }
+    if(t.dataset.rdel){ delDays([t.dataset.rdel]); return; }
+    if(t.dataset.rdelsel){ delDays(Object.keys(UI.sel || {}).filter(d => UI.sel[d])); return; }
     if(t.dataset.ro){ UI.date = t.dataset.ro; UI.tab = 'daily'; render(); }
     else if(t.dataset.rp){ UI.date = t.dataset.rp; UI.tab = 'preview'; render(); }
     else if(t.dataset.rn){ copyNext(t.dataset.rn, true); }
@@ -11710,7 +11750,7 @@ function wire(el){
   on('#dprPlan', 'click', async () => { if(await zbConfirm('Replace the planned curve using the activity dates and man-hours (even spread per day)? The hard-coded plan from the Excel will be overwritten.')){ S.plan = buildPlan(); save(true); refresh(); toast('Planned curve rebuilt'); } });
   const exportJson = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'})); a.download = 'DPR_backup_' + todayISO() + '.json'; a.click(); };
   on('#dprExp', 'click', exportJson);
-  on('#dprHUndo', 'click', async () => { if(!undoOk()) return; if(!await zbConfirm('Put back the DPR data as it was before the last import / reset?')) return; const u = UNDO.s; Object.keys(u.days || {}).forEach(d => { const c = S.days[d]; if(c && c.photos && c.photos.length && !((u.days[d].photos || []).length)) u.days[d].photos = c.photos; }); UNDO = {pid: UNDO.pid, at: Date.now(), s: null}; undoPersist(); setS(u); save(true); render(); toast('↩ Restored'); });
+  on('#dprHUndo', 'click', async () => { if(!undoOk()) return; if(!await zbConfirm('Put back the DPR data as it was before the last import / delete / reset?')) return; const u = UNDO.s; Object.keys(u.days || {}).forEach(d => { const c = S.days[d]; if(c && c.photos && c.photos.length && !((u.days[d].photos || []).length)) u.days[d].photos = c.photos; }); const upid = UNDO.pid, gone = UNDO.gone && !R.projects[upid]; UNDO = {pid: upid, at: Date.now(), s: null}; undoPersist(); if(gone){ R.projects[upid] = u; if(R.order.indexOf(upid) < 0) R.order.push(upid); R.active = upid; S = u; UI.date = ''; UI.pk = kindOf(S); } else setS(u); save(true); render(); toast('↩ Restored'); });
   on('#dprHImp', 'click', () => el.querySelector('#dprImpH').click());
   on('#dprHExp', 'click', () => el.querySelector('#dprHExp') && exportJson());
   on('#dprHMore', 'click', (n, e) => { e.stopPropagation(); const m = n.parentElement, o = m.classList.contains('open'); document.querySelectorAll('.zb-menu.open').forEach(x => x.classList.remove('open')); if(!o) m.classList.add('open'); });
@@ -11720,6 +11760,8 @@ function wire(el){
   on('[data-pk]', 'click', n => { UI.pk = n.dataset.pk; render(); });
   on('[data-pmove]', 'click', (n, e) => { if(e){ e.stopPropagation(); e.preventDefault(); } const P = R.projects[n.dataset.pmove]; if(!P) return; P.cfg.kind = kindOf(P) === 'fab' ? 'site' : 'fab'; P.updatedAt = new Date().toISOString(); UI.pk = kindOf(P); save(true); render(); toast('Moved to ' + (P.cfg.kind === 'fab' ? 'Fabrication' : 'Site') + ': ' + projName(P)); });
   on('#dprNewProj', 'click', () => newProject());
+  on('#dprDelDay', 'click', () => delDays([UI.date]));
+  on('#dprDelProj', 'click', () => delProject());
   on('[data-open]', 'click', (n, e) => { if(e) e.preventDefault(); UI.date = n.dataset.open; UI.tab = 'daily'; render(); });
   on('[data-prev]', 'click', n => { UI.date = n.dataset.prev; UI.tab = 'preview'; render(); });
   on('[data-sub]', 'click', n => { UI.sub = n.dataset.sub; render(); });
