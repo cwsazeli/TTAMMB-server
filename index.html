@@ -1955,15 +1955,18 @@ function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList
 /* ---------- module frames ---------- */
 var frames = {};
 (function(){
+  function put(c, col, row){ if(c.style.getPropertyValue('grid-column') !== col) c.style.setProperty('grid-column', col, 'important'); if(c.style.getPropertyValue('grid-row') !== row) c.style.setProperty('grid-row', row, 'important'); if(c.dataset.zbp !== '1') c.dataset.zbp = '1'; }
   function pack(doc){ try{ const win = doc.defaultView; doc.querySelectorAll('.zb-bar').forEach(function(bar){
     const cs = win.getComputedStyle(bar); const cols = cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').length : 0;
     const kids = Array.prototype.filter.call(bar.children, function(c){ return win.getComputedStyle(c).display !== 'none'; });
     const btn = kids.filter(function(c){ return !/sync-pill|zb-std-pill/.test(c.className); });
     const clear = function(){ Array.prototype.forEach.call(bar.children, function(c){ if(c.dataset.zbp){ c.style.removeProperty('grid-column'); c.style.removeProperty('grid-row'); delete c.dataset.zbp; } }); };
     if(cols !== 4 || btn.length >= 6){ clear(); return; }
-    const n = btn.length; kids.filter(function(c){ return btn.indexOf(c) < 0; }).forEach(function(c){ if(n <= 3){ c.style.setProperty('grid-column', String(4 - n), 'important'); c.style.setProperty('grid-row', '1', 'important'); c.dataset.zbp = '1'; } else { c.style.removeProperty('grid-column'); c.style.removeProperty('grid-row'); } }); btn.forEach(function(c, i){ let col, row; if(n <= 3){ col = 5 - n + i; row = 1; } else { col = 2 + (i % 3); row = 1 + Math.floor(i / 3); } c.style.setProperty('grid-column', String(col), 'important'); c.style.setProperty('grid-row', String(row), 'important'); c.dataset.zbp = '1'; });
+    const n = btn.length;
+    kids.filter(function(c){ return btn.indexOf(c) < 0; }).forEach(function(c){ if(n <= 3) put(c, String(4 - n), '1'); else if(c.dataset.zbp){ c.style.removeProperty('grid-column'); c.style.removeProperty('grid-row'); delete c.dataset.zbp; } });
+    btn.forEach(function(c, i){ if(n <= 3) put(c, String(5 - n + i), '1'); else put(c, String(2 + (i % 3)), String(1 + Math.floor(i / 3))); });
   }); }catch(e){} }
-  setInterval(function(){ pack(document); document.querySelectorAll('iframe.modframe').forEach(function(f){ try{ if(f.contentDocument) pack(f.contentDocument); }catch(e){} }); }, 600);
+  setInterval(function(){ if(document.hidden) return; pack(document); document.querySelectorAll('iframe.modframe').forEach(function(f){ try{ if(f.contentDocument) pack(f.contentDocument); }catch(e){} }); }, 1200);
 })();
 Object.keys(MODS).forEach(k => {
   const f = document.createElement('iframe');
