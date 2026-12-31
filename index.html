@@ -400,6 +400,17 @@ button.rd-tile{cursor:pointer;} button.rd-tile:hover{border-color:var(--accent);
 .rd-tile.warn{border-left-color:var(--warn);} .rd-tile.warn b{color:var(--warn);} .rd-tile.info{border-left-color:var(--info);} .rd-tile.info b{color:var(--info);}
 .rd-tile{border-radius:12px!important;padding:14px 18px;border-left-width:4px;gap:2px;} .rd-tile b{order:1;font-size:26px;font-weight:800;line-height:1.15;} .rd-tile span{order:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);} .rd-tile em{order:2;font-size:12px;color:var(--text-dim);}
 .tr-kpis .box{border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;} .tr-kpis b{font-size:26px;font-weight:800;}
+.cp-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 14px;align-items:start;}
+.cp-p{--pc:#3b82f6;background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--pc);border-radius:12px;padding:12px 16px 4px;min-width:0;}
+.cp-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding-bottom:8px;} .cp-h b{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--pc);} .cp-h span{font-size:12px;color:var(--text-faint);}
+.cp-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:10px 0;font:inherit;color:inherit;border-radius:0;}
+button.cp-row{cursor:pointer;} button.cp-row:hover{background:color-mix(in srgb,var(--pc) 7%,transparent);} .cp-row.on{box-shadow:inset 3px 0 0 var(--pc);padding-left:9px;}
+.cp-ic{width:22px;font-size:18px;line-height:1.2;flex:none;text-align:center;}
+.cp-m{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;} .cp-l{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);} .cp-d{font-size:12.5px;color:var(--text-dim);line-height:1.35;}
+.cp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:46%;} .cp-v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;} .cp-s{font-size:12px;color:var(--text-faint);}
+.cp-v.ok{color:var(--ok);} .cp-v.warn{color:var(--warn);} .cp-v.bad{color:var(--bad);} .cp-v.info{color:var(--info);}
+@media(max-width:520px){.cp-row{flex-wrap:wrap;} .cp-r{max-width:none;margin-left:34px;align-items:flex-start;text-align:left;}}
+@media print{.cp-p{break-inside:avoid;}}
 .rd-tile.acc{border-left-color:var(--accent);} .rd-tile.acc b{color:var(--accent);} .rd-tile.faint b{color:var(--text-faint);}
 .rd-msth{position:relative!important}.rd-msb{text-align:left;cursor:pointer}.rd-msp{position:absolute;top:100%;left:0;z-index:50;min-width:190px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px;font-weight:400;font-size:12px}.rd-msp label{padding:3px 6px;cursor:pointer;white-space:nowrap;text-align:left}.rd-msp label:hover{background:var(--panel2,var(--border))}
 .rd-t{table-layout:fixed!important;width:100%}.rd-msb{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rd-fr th{padding:4px 6px!important;background:var(--panel2,var(--panel));position:static;} .rd-q{width:100%;min-width:70px;font:inherit;font-size:12px;font-weight:400;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);text-transform:none;letter-spacing:0;} .rd-q[data-on]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);} .rd-qbar{padding:8px 14px;font-size:12.5px;color:var(--text-dim);border-top:1px solid var(--border);}
@@ -7885,6 +7896,44 @@ async function openRecord(mod, ...args){
 
 /* ---------- overview ---------- */
 let QUEUE_FILTER = 'all', QUEUE_ALL = false;
+
+/* Grouped KPI panels (same look as Cost Control): icon, label, plain-English meaning, value, note */
+function cpPanels(groups){
+  return `<div class="cp-wrap">${groups.filter(Boolean).map(g => `<section class="cp-p ${g.cls || ''}" style="--pc:${g.c || '#3b82f6'}"><div class="cp-h"><b>${esc(g.t)}</b><span>${esc(g.s || '')}</span></div>${g.rows.map(r => {
+    const attr = r.go ? ` data-go="${r.go}"` : r.clf ? ` data-clf="${r.clf}"` : r.buyf ? ` data-buyf="${r.buyf}"` : '', tag = attr ? 'button' : 'div';
+    return `<${tag} class="cp-row${r.on ? ' on' : ''}"${attr}${tag === 'button' ? ' type="button"' : ''}><span class="cp-ic">${r.ic || ''}</span><span class="cp-m"><b class="cp-l">${esc(r.l)}</b><span class="cp-d">${r.d || ''}</span></span><span class="cp-r"><b class="cp-v ${r.tone || ''}">${r.v}</b><span class="cp-s">${r.sub || ''}</span></span></${tag}>`; }).join('')}</section>`).join('')}</div>`;
+}
+function overviewPanels(){
+  const L = [];
+  try {
+    const W = DATA.wop, A = DATA.aif, M = DATA.mat, T = dayN(todayISO());
+    const wr = [], pr = [];
+    if(W){ const R = W.records, ong = R.filter(r => String(r.projectStatus || '').toUpperCase() === 'ONGOING').length, avg = R.length ? R.reduce((s, r) => s + num(r.progressStatus), 0) / R.length : 0;
+      const late = R.filter(r => String(r.projectStatus || '').toUpperCase() !== 'COMPLETED' && dayN(r.finishDate) !== null && dayN(r.finishDate) < T && num(r.progressStatus) < 100).length;
+      wr.push({ic: '\ud83d\udcca', l: 'Work order packages', d: 'All WOP in the register. Average progress is across every WOP.', v: R.length, sub: ong + ' ongoing \u00b7 avg ' + Math.round(avg) + '%', go: 'wop'});
+      wr.push({ic: '\u23f0', l: 'Past finish date', d: 'Not completed, and the planned finish date has already passed.', v: late, tone: late ? 'bad' : 'ok', sub: late ? 'needs a new plan' : 'none late', go: 'w360'}); }
+    if(A){ const R = A.records, op = R.filter(aifOpen), od = R.filter(aifOverdue).length;
+      wr.push({ic: '\ud83d\udd0d', l: 'Open AIF findings', d: 'Findings from inspection that are not closed yet. They can block work and claims.', v: op.length, tone: od ? 'warn' : '', sub: od + ' overdue', go: 'aif'}); }
+    if(M && M.stats && M.stats.lines){ const s = M.stats;
+      pr.push({ic: '\ud83d\udce6', l: 'Material received', d: 'Quantity received on site compared with what was ordered.', v: pct(s.recv, 1), sub: esc(M.health.label), go: 'mat'});
+      pr.push({ic: '\u26a0\ufe0f', l: 'Lines overdue', d: 'Past the target date and not fully received. Chase these.', v: s.overdue, tone: s.overdue ? 'bad' : 'ok', sub: 'material lines', go: 'proc'});
+      pr.push({ic: '\ud83d\udcc5', l: 'Due in 7 days', d: 'Material lines whose target date is coming up this week.', v: s.dueSoon, tone: s.dueSoon ? 'warn' : '', sub: pct(s.insp) + ' inspected (MCI)', go: 'mat'}); }
+    if(wr.length) L.push({c: '#3b82f6', t: 'Work in hand', s: 'where the work stands', rows: wr});
+    if(pr.length) L.push({c: '#f59e0b', t: 'Materials & procurement', s: 'is the material arriving', rows: pr});
+  } catch(e) {}
+  let cl = '';
+  try {
+    const rows = claimRows();
+    if(rows){ const sum = (k, f) => rows.filter(x => k.includes(x.k)).reduce((a, x) => a + f(x), 0), n = k => rows.filter(x => x.k === k).length, openPo = rows.filter(x => x.po > 0 && poIsOpen(x.r) && !noPo(x.r));
+      const can = sum(['final'], x => x.unclaimed) + sum(['progress'], x => x.claimable);
+      cl = {c: '#22c55e', t: 'Claim & cash', s: 'what we can claim', cls: 'staff-only', rows: [
+        {ic: '\u2705', l: 'Can claim now', d: 'Final claims ready plus progress already earned but not claimed.', v: rm(can), tone: can ? 'ok' : '', sub: (n('final') + n('progress')) + ' WOP', go: 'clm'},
+        {ic: '\u23f3', l: 'Waiting approval', d: 'Already claimed, PCSB has not approved the amount yet.', v: rm(rows.reduce((a, x) => a + x.pending, 0)), tone: 'warn', sub: rows.filter(x => x.pending > 1).length + ' WOP', go: 'clm'},
+        {ic: '\ud83d\udccb', l: 'Unclaimed on open POs', d: 'Total still to be claimed on POs that are not closed.', v: rm(openPo.reduce((a, x) => a + x.unclaimed, 0)), sub: openPo.length + ' WOP', go: 'clm'}]}; }
+  } catch(e) {}
+  if(cl) L.push(cl);
+  return L.length ? cpPanels(L) : '';
+}
 function renderOverview(){
   if(OPS && TREND === null && !renderOverview._tb){ renderOverview._tb = true; loadTrend().then(() => { renderOverview._tb = false; if(VIEW === 'overview') renderOverview(); }); }
   const el = $('#ov');
@@ -7896,6 +7945,7 @@ function renderOverview(){
       <div class="stamp">${Object.values(CACHED).some(Boolean) ? `<span class="cache-note">⟳ Showing your last copy (${window.__zbFmtHub ? window.__zbFmtHub(CACHE_AT) : ''}) — updating from Google Sheets…</span>` : 'Updated ' + stamp}</div>
     </div>
     ${freshnessHtml(true)}
+    ${overviewPanels()}
     <div class="mods">${wopCard()}${aifCard()}${matCard()}</div>
     ${linkCardsHtml()}
     <div class="split">
@@ -9371,7 +9421,13 @@ function renderProcurement(){
   if(PR_TAB === 'sup'){
     const S = supplierStats(), tot = S.reduce((a, s) => ({wd: a.wd + s.withDates, ot: a.ot + s.onTime, ol: a.ol + s.openLate}), {wd: 0, ot: 0, ol: 0});
     html += `<div class="head"><div><h2>Supplier Performance</h2><p>From the Materials target date and received date of every line. <b>On time</b> = fully received on or before its target. Lines still not received after their target are counted separately. Lines taken from surplus are left out.</p></div></div>
-      <div class="rd-tiles"><div class="rd-tile ${tot.wd && tot.ot / tot.wd < .8 ? 'warn' : 'ok'}"><b>${tot.wd ? Math.round(tot.ot / tot.wd * 100) + '%' : '—'}</b><span>On time, all suppliers</span><em>${tot.ot} of ${tot.wd} lines with both dates</em></div><div class="rd-tile ${tot.ol ? 'bad' : 'ok'}"><b>${tot.ol}</b><span>Lines past target, not received</span><em>chase these</em></div><div class="rd-tile"><b>${S.filter(s => s.name !== '(no supplier)').length}</b><span>Suppliers</span><em>${new Set(DATA.mat.items.map(x => clean(x.poNo)).filter(Boolean)).size} POs</em></div></div>
+      ${cpPanels([
+        {c: '#22c55e', t: 'Delivery', s: 'is the material arriving on time', rows: [
+          {ic: '\u2705', l: 'On time, all suppliers', d: 'Fully received on or before the target date.', v: tot.wd ? Math.round(tot.ot / tot.wd * 100) + '%' : '\u2014', tone: tot.wd && tot.ot / tot.wd < .8 ? 'warn' : 'ok', sub: tot.ot + ' of ' + tot.wd + ' lines with both dates'},
+          {ic: '\u23f0', l: 'Past target, not received', d: 'Target date passed and the line is still not fully received. Chase these.', v: tot.ol, tone: tot.ol ? 'bad' : 'ok', sub: 'lines'}]},
+        {c: '#8b5cf6', t: 'Who we buy from', s: 'suppliers and orders', rows: [
+          {ic: '\ud83c\udfed', l: 'Suppliers', d: 'Suppliers with at least one material line.', v: S.filter(s => s.name !== '(no supplier)').length, sub: 'in the list below'},
+          {ic: '\ud83d\udcc4', l: 'Purchase orders', d: 'Different PO numbers on the material lines.', v: new Set(DATA.mat.items.map(x => clean(x.poNo)).filter(Boolean)).size, sub: 'POs'}]}])}
       <div class="box"><div class="tw"><table class="grid"><thead><tr><th>Supplier</th><th class="n">POs</th><th class="n">Lines</th><th class="n">Fully received</th><th class="n">On time</th><th class="n">Late (received)</th><th class="n">Avg / max late</th><th class="n">Past target, not received</th><th>Packages</th></tr></thead><tbody>
       ${S.map(s => { const open = PR_OPEN.has('s:' + s.name); return `<tr class="xrow" data-pro="s:${esc(s.name)}"><td style="min-width:200px">${open ? '▾ ' : '▸ '}<b>${esc(s.name)}</b></td><td class="n">${s.pos.size}</td><td class="n">${s.lines}</td><td class="n">${s.recvLines}</td>
         <td class="n" style="font-weight:700;color:var(--${s.onTimePct == null ? 'text-faint' : s.onTimePct >= 90 ? 'ok' : s.onTimePct >= 70 ? 'warn' : 'bad'})">${s.onTimePct == null ? '—' : Math.round(s.onTimePct) + '%'}</td>
@@ -9392,7 +9448,13 @@ function renderProcurement(){
       const nn = b => Object.entries(b.per).map(([n, q]) => { const f = mtoAifByNotif(n)[0]; return f ? `<button class="mto-n" data-aif='${esc(JSON.stringify([f.cat, f.view, f.uid]))}' title="${esc(clean(f.finding || f.desc))}">${esc(n)} <b>${mtoQ(q)}</b></button>` : `<span class="mto-n off">${esc(n)} <b>${mtoQ(q)}</b></span>`; }).join('');
       html += `<div class="head"><div><h2>Purchase List</h2><p>From the survey MTO: what is not bought or short, per package.</p></div>
         <div class="row-btns"><button class="btn primary" id="buyXl">⬇ Download purchase list</button></div></div>
-        <div class="rd-tiles"><div class="rd-tile ${toBuy.length ? 'bad' : 'ok'}"><b>${toBuy.length}</b><span>Items to buy</span><em>${new Set(toBuy.map(b => b.sheet)).size} package${new Set(toBuy.map(b => b.sheet)).size === 1 ? '' : 's'}</em></div><div class="rd-tile acc"><b>${sp.length}</b><span>Use surplus instead</span><em>surplus stock covers it — nothing to buy</em></div><div class="rd-tile"><b>${B.length}</b><span>All open needs</span><em>not bought / short in the MTO</em></div></div>
+        ${cpPanels([
+          {c: '#f59e0b', t: 'To buy', s: 'needs a purchase', rows: [
+            {ic: '\ud83d\uded2', l: 'Items to buy', d: 'Not bought yet or bought short, and surplus stock cannot cover it.', v: toBuy.length, tone: toBuy.length ? 'bad' : 'ok', sub: new Set(toBuy.map(b => b.sheet)).size + ' package' + (new Set(toBuy.map(b => b.sheet)).size === 1 ? '' : 's'), buyf: 'buy', on: PR_BUYF === 'buy'}]},
+          {c: '#22c55e', t: 'No purchase needed', s: 'already in stock', rows: [
+            {ic: '\u267b\ufe0f', l: 'Use surplus instead', d: 'Surplus stock from other jobs covers it, so nothing to buy.', v: sp.length, tone: 'info', sub: 'take from surplus', buyf: 'sp', on: PR_BUYF === 'sp'}]},
+          {c: '#3b82f6', t: 'Overall', s: 'the full list', rows: [
+            {ic: '\ud83d\udccb', l: 'All open needs', d: 'Everything not bought or short in the survey MTO.', v: B.length, sub: 'items', buyf: 'all', on: PR_BUYF === 'all'}]}])}
         <div class="box"><div class="box-h"><div><h3>${PR_BUYF === 'sp' ? 'Take from surplus — no purchase needed' : PR_BUYF === 'all' ? 'All open needs' : 'To buy'}</h3></div><div class="chips">${chip('buy', 'To buy', toBuy.length)}${chip('sp', 'Use surplus', sp.length)}${chip('all', 'All', B.length)}</div></div>
         <div class="mto-vb"><span class="rd-fl">Package:</span><div class="chips"><button class="chip" data-buyp="all" aria-pressed="${PR_BUYP === 'all'}">All ${F.length}</button>${pk.map(p => `<button class="chip" data-buyp="${esc(p)}" aria-pressed="${PR_BUYP === p}">${esc(p)} ${F.filter(b => b.sheet === p).length}</button>`).join('')}</div></div>
         <div class="tw"><table class="grid mto-t"><thead><tr><th>Item (survey MTO)</th><th>Status</th><th class="n">MTO qty</th><th class="n">Ordered</th><th class="n">To buy</th><th>Action</th><th>Notifications</th></tr></thead><tbody>
@@ -9705,13 +9767,16 @@ function renderClaims(){
     .sort((a, b) => act.indexOf(a.k) - act.indexOf(b.k) || (b.unclaimed + b.claimable) - (a.unclaimed + a.claimable));
   const tile = (k, lbl, v, sub, cls) => `<button class="rd-tile ${cls}${CL_F === k ? ' on' : ''}" data-clf="${k}"><b>${v}</b><span>${lbl}</span><em>${sub}</em></button>`;
   const openPo = rows.filter(x => x.po > 0 && poIsOpen(x.r) && !noPo(x.r));
-  el.innerHTML = head + `<div class="rd-tiles">
-      ${tile('final', 'Ready for final claim', rm(sum(['final'], x => x.unclaimed)), n('final') + ' WOP', 'ok')}
-      ${tile('blocked', 'Final claim blocked', rm(sum(['blocked'], x => x.unclaimed)), n('blocked') + ' WOP — clear AIF / documents', 'bad')}
-      ${tile('progress', 'Progress claim possible', rm(sum(['progress'], x => x.claimable)), n('progress') + ' WOP — earned, not claimed', 'info')}
-      ${tile('approval', 'Waiting approval', rm(rows.reduce((a, x) => a + x.pending, 0)), rows.filter(x => x.pending > 1).length + ' WOP', 'warn')}
-      ${tile('nopo', 'Progress but no PO', n('nopo'), 'cannot be claimed yet', 'bad')}
-      ${tile('all', 'Unclaimed on open POs', rm(openPo.reduce((a, x) => a + x.unclaimed, 0)), openPo.length + ' WOP with an open PO', '')}</div>
+  el.innerHTML = head + `${cpPanels([
+      {c: '#22c55e', t: 'Can claim', s: 'ready to send to PCSB', rows: [
+        {ic: '\u2705', l: 'Ready for final claim', d: 'PO issued, work finished and nothing blocking. The whole unclaimed amount can be claimed.', v: rm(sum(['final'], x => x.unclaimed)), tone: 'ok', sub: n('final') + ' WOP', clf: 'final', on: CL_F === 'final'},
+        {ic: '\ud83d\udcc8', l: 'Progress claim possible', d: 'Work earned but not claimed yet (progress % of the PO minus what was claimed).', v: rm(sum(['progress'], x => x.claimable)), tone: 'info', sub: n('progress') + ' WOP', clf: 'progress', on: CL_F === 'progress'}]},
+      {c: '#f59e0b', t: 'Held up', s: 'why it cannot be claimed yet', rows: [
+        {ic: '\u26d4', l: 'Final claim blocked', d: 'Work is done, but an open AIF finding or a missing document stops the claim. Clear it first.', v: rm(sum(['blocked'], x => x.unclaimed)), tone: 'bad', sub: n('blocked') + ' WOP', clf: 'blocked', on: CL_F === 'blocked'},
+        {ic: '\u23f3', l: 'Waiting approval', d: 'Already claimed, but PCSB has not approved the amount yet.', v: rm(rows.reduce((a, x) => a + x.pending, 0)), tone: 'warn', sub: rows.filter(x => x.pending > 1).length + ' WOP', clf: 'approval', on: CL_F === 'approval'},
+        {ic: '\ud83d\udeab', l: 'Progress but no PO', d: 'Work has started but no PO is issued, so nothing can be claimed.', v: n('nopo'), tone: n('nopo') ? 'bad' : '', sub: 'WOP', clf: 'nopo', on: CL_F === 'nopo'}]},
+      {c: '#3b82f6', t: 'Still to claim', s: 'the full picture', rows: [
+        {ic: '\ud83d\udccb', l: 'Unclaimed on open POs', d: 'Everything not yet claimed on POs that are still open. Click to see all WOP.', v: rm(openPo.reduce((a, x) => a + x.unclaimed, 0)), sub: openPo.length + ' WOP with an open PO', clf: 'all', on: CL_F === 'all'}]}])}
     <div class="box"><div class="box-h"><div><h3>${CL_F === 'action' ? 'Needs action' : CL_F === 'all' ? 'All WOP' : CL[CL_F][0]} (${list.length})</h3></div><div class="chips"><button class="chip" data-clf="action" aria-pressed="${CL_F === 'action'}">Needs action ${rows.filter(x => act.includes(x.k)).length}</button><button class="chip" data-clf="closed" aria-pressed="${CL_F === 'closed'}">PO closed ${n('closed')}</button><button class="chip" data-clf="none" aria-pressed="${CL_F === 'none'}">Nothing to claim ${n('none')}</button><button class="chip" data-clf="all" aria-pressed="${CL_F === 'all'}">All ${rows.length}</button></div></div>
     <div class="tw"><table class="grid"><thead><tr><th>Status</th><th>WOP No.</th><th>Title</th><th class="n">Progress</th><th class="n">PO value</th><th class="n">Claimed</th><th class="n">Approved</th><th class="n">Can claim now</th><th class="n">Unclaimed</th><th>What is blocking / note</th></tr></thead><tbody>
     ${list.map(x => { const r = x.r, C = CL[x.k], canNow = x.k === 'final' ? x.unclaimed : x.k === 'progress' ? x.claimable : 0; return `<tr><td style="white-space:nowrap"><span class="mto-st ${C[1]}" title="${esc(C[2])}">${C[0]}</span></td>
