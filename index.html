@@ -409,7 +409,8 @@ button.cp-row{cursor:pointer;} button.cp-row:hover{background:color-mix(in srgb,
 .cp-m{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;} .cp-l{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);} .cp-d{font-size:12.5px;color:var(--text-dim);line-height:1.35;}
 .cp-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:46%;} .cp-v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;} .cp-s{font-size:12px;color:var(--text-faint);}
 .cp-v.ok{color:var(--ok);} .cp-v.warn{color:var(--warn);} .cp-v.bad{color:var(--bad);} .cp-v.info{color:var(--info);}
-@media(max-width:520px){.cp-row{flex-wrap:wrap;} .cp-r{max-width:none;margin-left:34px;align-items:flex-start;text-align:left;}}
+.cp-rowx{border-top:1px solid var(--border);} .cp-rowx > .cp-row{border-top:0;padding-bottom:4px;} .cp-x{padding:0 0 10px 34px;} .cp-x .rd-sdr{margin-top:2px;}
+@media(max-width:520px){.cp-x{padding-left:0;} .cp-row{flex-wrap:wrap;} .cp-r{max-width:none;margin-left:34px;align-items:flex-start;text-align:left;}}
 @media print{.cp-p{break-inside:avoid;}}
 .rd-tile.acc{border-left-color:var(--accent);} .rd-tile.acc b{color:var(--accent);} .rd-tile.faint b{color:var(--text-faint);}
 .rd-msth{position:relative!important}.rd-msb{text-align:left;cursor:pointer}.rd-msp{position:absolute;top:100%;left:0;z-index:50;min-width:190px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px;font-weight:400;font-size:12px}.rd-msp label{padding:3px 6px;cursor:pointer;white-space:nowrap;text-align:left}.rd-msp label:hover{background:var(--panel2,var(--border))}
@@ -7900,8 +7901,9 @@ let QUEUE_FILTER = 'all', QUEUE_ALL = false;
 /* Grouped KPI panels (same look as Cost Control): icon, label, plain-English meaning, value, note */
 function cpPanels(groups){
   return `<div class="cp-wrap">${groups.filter(Boolean).map(g => `<section class="cp-p ${g.cls || ''}" style="--pc:${g.c || '#3b82f6'}"><div class="cp-h"><b>${esc(g.t)}</b><span>${esc(g.s || '')}</span></div>${g.rows.map(r => {
-    const attr = r.go ? ` data-go="${r.go}"` : r.clf ? ` data-clf="${r.clf}"` : r.buyf ? ` data-buyf="${r.buyf}"` : '', tag = attr ? 'button' : 'div';
-    return `<${tag} class="cp-row${r.on ? ' on' : ''}"${attr}${tag === 'button' ? ' type="button"' : ''}><span class="cp-ic">${r.ic || ''}</span><span class="cp-m"><b class="cp-l">${esc(r.l)}</b><span class="cp-d">${r.d || ''}</span></span><span class="cp-r"><b class="cp-v ${r.tone || ''}">${r.v}</b><span class="cp-s">${r.sub || ''}</span></span></${tag}>`; }).join('')}</section>`).join('')}</div>`;
+    const attr = r.go ? ` data-go="${r.go}"` : r.clf ? ` data-clf="${r.clf}"` : r.buyf ? ` data-buyf="${r.buyf}"` : r.rdf ? ` data-rdf="${r.rdf}"` : '', tag = attr ? 'button' : 'div';
+    const row = `<${tag} class="cp-row${r.on ? ' on' : ''}"${attr}${tag === 'button' ? ' type="button"' : ''}><span class="cp-ic">${r.ic || ''}</span><span class="cp-m"><b class="cp-l">${esc(r.l)}</b><span class="cp-d">${r.d || ''}</span></span><span class="cp-r"><b class="cp-v ${r.tone || ''}">${r.v}</b><span class="cp-s">${r.sub || ''}</span></span></${tag}>`;
+    return r.x ? `<div class="cp-rowx">${row}<div class="cp-x">${r.x}</div></div>` : row; }).join('')}</section>`).join('')}</div>`;
 }
 function overviewPanels(){
   const L = [];
@@ -9282,7 +9284,15 @@ function renderReadiness(){
     const notDoneSD = rowsSD.filter(x => !x.r.executionDone);
     const MX = [['go', 'Ready to execute', 'ok', x => inF(x, 'go')], ['waiting', 'Waiting for material', 'info', x => inF(x, 'waiting')], ['partial', 'Partly received', 'warn', x => inF(x, 'partial')], ['pre', 'Preparation', 'info', x => inF(x, 'pre')], ['all', 'All open', '', () => true]];
     html += `<div class="head"><div><h2>Material Readiness${scope ? ' — ' + esc(scope) : ''}</h2></div></div>${surplusToIssueHtml()}
-      <div class="rd-tiles rd-tilesx">${tile('go', goN, 'Ready to execute', 'ok', 'MRIR done, or no material needed')}${tile('waiting', notDone.filter(x => inF(x, 'waiting')).length, 'Waiting for material', 'info', 'take-off done, MRIR not started')}${tile('partial', notDone.filter(x => inF(x, 'partial')).length, 'Partly received', 'warn', 'MRIR in progress')}${tile('pre', notDone.filter(x => inF(x, 'pre')).length, 'Preparation', 'info', 'survey / drawing approval / MTO not done, or on hold')}${tile('all', notDone.length, 'All open', '', 'not executed yet')}</div>
+      ${cpPanels([
+        {c: '#22c55e', t: 'Can start', s: 'work can be executed now', rows: [
+          {ic: '\u2705', l: 'Ready to execute', d: 'MRIR done, or no material needed. Nothing is holding the work.', v: goN, tone: 'ok', sub: 'open findings', rdf: 'go', on: RD_F === 'go', x: sdSplit('go')}]},
+        {c: '#f59e0b', t: 'Waiting on material', s: 'material not complete yet', rows: [
+          {ic: '\u23f3', l: 'Waiting for material', d: 'Take-off is done, but MRIR has not started \u2014 material is not on site.', v: notDone.filter(x => inF(x, 'waiting')).length, tone: 'info', sub: 'open findings', rdf: 'waiting', on: RD_F === 'waiting', x: sdSplit('waiting')},
+          {ic: '\ud83d\udce6', l: 'Partly received', d: 'MRIR is in progress. Some material has arrived, the rest is still coming.', v: notDone.filter(x => inF(x, 'partial')).length, tone: 'warn', sub: 'open findings', rdf: 'partial', on: RD_F === 'partial', x: sdSplit('partial')}]},
+        {c: '#3b82f6', t: 'Not ready yet', s: 'earlier steps still open', rows: [
+          {ic: '\ud83d\udcd0', l: 'Preparation', d: 'Survey, drawing approval or MTO not done, or the job is on hold.', v: notDone.filter(x => inF(x, 'pre')).length, tone: 'info', sub: 'open findings', rdf: 'pre', on: RD_F === 'pre', x: sdSplit('pre')},
+          {ic: '\ud83d\udccb', l: 'All open', d: 'Every finding not executed yet.', v: notDone.length, sub: 'not executed yet', rdf: 'all', on: RD_F === 'all', x: sdSplit('all')}]}])}
       
       <div class="box"><div class="tw"><table class="grid rd-t"><colgroup><col style="width:11%"><col style="width:29%"><col style="width:14%"><col style="width:6%"><col style="width:28%"><col style="width:12%"></colgroup><thead><tr><th>Notification</th><th>Finding</th><th>Package</th><th>Pri</th><th>Stages</th><th class="n">${OPS ? 'MTO lines received' : 'Items received'}</th></tr>${rdQRow(base, ['notif', 'find', 'pkg', 'pri', 'stg', 'mto'])}</thead><tbody>
       ${rdGroupRows(list).map(g => { const x0 = g[0], n = g.length, open = RD_OPEN.has(x0.r.uid), R = rdLab(x0.rd), via = g.find(x => x.rd.via);
@@ -9475,7 +9485,14 @@ function renderProcurement(){
     const cnt = k => G.filter(g => g.miss.includes(k)).length;
     const list = G.filter(g => PR_PKG === 'all' || g.x.pkg === PR_PKG);
     html += `<div class="head"><div><h2>Receiving Documents</h2><p>Material that has been received but is missing its delivery order, MRIR, MCI or received date. These are what hold up claims and audits. MCI marked “N/A” counts as done.</p></div></div>
-      <div class="rd-tiles"><div class="rd-tile ${G.length ? 'bad' : 'ok'}"><b>${G.length}</b><span>Received lines with a gap</span><em>of ${DATA.mat.items.filter(x => num(x.received) > 0).length} received</em></div><div class="rd-tile ${cnt('MRIR') ? 'warn' : 'ok'}"><b>${cnt('MRIR')}</b><span>No MRIR</span></div><div class="rd-tile ${cnt('MCI') ? 'warn' : 'ok'}"><b>${cnt('MCI')}</b><span>No MCI</span></div><div class="rd-tile ${cnt('DO') ? 'warn' : 'ok'}"><b>${cnt('DO')}</b><span>No DO</span></div><div class="rd-tile ${cnt('Received date') ? 'warn' : 'ok'}"><b>${cnt('Received date')}</b><span>No received date</span></div></div>
+      ${cpPanels([
+        {c: G.length ? '#ef4444' : '#22c55e', t: 'Paperwork gaps', s: 'what holds up claims and audits', rows: [
+          {ic: '\ud83d\udcc4', l: 'Received lines with a gap', d: 'Material is on site, but at least one document or date is missing.', v: G.length, tone: G.length ? 'bad' : 'ok', sub: 'of ' + DATA.mat.items.filter(x => num(x.received) > 0).length + ' received lines'}]},
+        {c: '#f59e0b', t: 'What is missing', s: 'received lines without it', rows: [
+          {ic: '\ud83d\udccb', l: 'No MRIR', d: 'Material receiving report not recorded.', v: cnt('MRIR'), tone: cnt('MRIR') ? 'warn' : 'ok', sub: 'lines'},
+          {ic: '\ud83d\udd0e', l: 'No MCI', d: 'Inspection record not recorded (N/A counts as done).', v: cnt('MCI'), tone: cnt('MCI') ? 'warn' : 'ok', sub: 'lines'},
+          {ic: '\ud83d\ude9a', l: 'No DO', d: 'Delivery order not recorded.', v: cnt('DO'), tone: cnt('DO') ? 'warn' : 'ok', sub: 'lines'},
+          {ic: '\ud83d\udcc5', l: 'No received date', d: 'Quantity is received but no date was entered.', v: cnt('Received date'), tone: cnt('Received date') ? 'warn' : 'ok', sub: 'lines'}]}])}
       <div class="box"><div class="box-h"><div><h3>By package</h3></div><div class="chips"><button class="chip" data-prp="all" aria-pressed="${PR_PKG === 'all'}">All ${G.length}</button>${pk.map(p => `<button class="chip" data-prp="${esc(p)}" aria-pressed="${PR_PKG === p}">${esc(p)} ${G.filter(g => g.x.pkg === p).length}</button>`).join('')}</div></div>
       <div class="tw"><table class="grid"><thead><tr><th>Package</th><th>Item</th><th>PO</th><th class="n">Received</th><th>Received date</th><th>DO</th><th>MRIR</th><th>MCI</th><th>Missing</th></tr></thead><tbody>
       ${list.map(g => { const x = g.x, c = v => blank(v) ? '<span style="color:var(--bad);font-weight:700">—</span>' : esc(v); return `<tr><td style="white-space:nowrap">${esc(x.pkg)}</td><td style="min-width:220px"><button class="linkish" data-mline="${esc(x.id)}">${esc(x.desc)}</button></td><td class="mono" style="white-space:nowrap">${esc(x.poNo || '—')}</td>
