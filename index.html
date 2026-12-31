@@ -1974,7 +1974,16 @@ var frames = {};
     doc.querySelectorAll('#fbScroll,#ccScroll').forEach(function(b){ boxes.push(b); });
     doc.querySelectorAll('.xwrap').forEach(function(b){ if(b.querySelector('table.xpv')) boxes.push(b); });
     doc.querySelectorAll('#p-plc .box > .tw').forEach(function(b){ var t = b.querySelector(':scope > table.grid'); if(t && t.tHead && t.tHead.rows.length === 1 && /supplier/i.test(t.tHead.textContent) && /win rate/i.test(t.tHead.textContent)) boxes.push(b); });
+    doc.querySelectorAll('.table-scroll').forEach(function(b){ if(b.querySelector(':scope > table.pkg-ov')) boxes.push(b); });
     doc.querySelectorAll('.panel-body').forEach(function(b){ if(!b.closest('#impBody') && b.querySelector(':scope > table.tbl')) boxes.push(b); });
+    /* list panels (Overdue deliveries, Due soon, Awaiting MCI ...): the same 7 rows, the rest scrolls */
+    doc.querySelectorAll('.panel-body').forEach(function(b){
+      var rows = Array.prototype.filter.call(b.children, function(c){ return c.classList.contains('list-row') && c.offsetHeight > 0; });
+      if(rows.length <= CAP_ROWS + 2){ if(b.dataset.zlist){ b.style.removeProperty('max-height'); delete b.dataset.zlist; } return; }
+      var h = 0, i; for(i = 0; i < CAP_ROWS; i++) h += rows[i].offsetHeight;
+      h = Math.round(h + 4);
+      if(b.dataset.zlist !== String(h)){ b.dataset.zlist = String(h); b.style.setProperty('max-height', h + 'px', 'important'); b.style.setProperty('overflow-y', 'auto', 'important'); }
+    });
     boxes.forEach(function(b){
       var t = b.querySelector('table'); if(!t) return;
       var rows = Array.prototype.filter.call(t.querySelectorAll('tbody tr'), function(r){ return r.offsetHeight > 0; });
